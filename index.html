@@ -3355,7 +3355,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
       tx(cx + 10, y2 + 28, 26, elCab(l), "#111827", { b: 800, act: ja });
       tx(cx + w - 10, y2 + 27, 20, dead ? "\u26D4" : q.pp + "\xA0%", ed ? "#1D4ED8" : c, { b: 800, a: "end", act: ja });
       tx(cx + 10, y2 + 44, 12, (l.id === "10-14B" ? T("elx_panel_14b") : T("elx_j", l.id)) + "  ✎", "#374151", { b: 700, act: ja });
-      if (EL_METERS.some((pt) => pt.kind === "j" && pt.line === l.id)) { const mid = EL_METERS.find((pt) => pt.kind === "j" && pt.line === l.id); if (mid) drawMeter(cx + w - 26, y2 + CH - 38, mid.id); }
+      if (EL_METERS.some((pt) => pt.kind === "j" && pt.line === l.id)) { const mid = EL_METERS.find((pt) => pt.kind === "j" && pt.line === l.id); if (mid) drawMeter(LH ? cx + w + 8 : cx + w - 28, LH ? y2 + 40 : y2 + CH + 8, mid.id); }
       const ak = l.ak ? l.ak * q.act / (l.ph || 3) : 0;
       bar(cx + 10, y2 + 52, w - 20, 13, q.cap, q.typ, q.peak, false, dead, ak);
       tt(cx + 10, y2 + 76, w - 20, T("elx_bnum", f1(q.typ), f1(q.peak), (!elAmpOf(l.id)&&!(l.A>0))?"?":f1(q.cap)) + (ak ? " \xB7 " + T("elx_alt", f1(l.ak || 0), Math.round(100 * q.peak / (l.ak || 1))) : " \xB7 " + ((!elAmpOf(l.id)&&!(l.A>0))?T("elx_rate_unk"):T("elx_rate_ph", l.ph || 3, l.A, f1(l.kw)))), ak ? "#92400E" : "#374151", ja);
@@ -3400,7 +3400,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
       bar(x + 10, y2 + 57, w - 20, 13, cp, ty, pk, st.unk);
       tt(x + 10, y2 + 80, w - 20, st.unk ? T("elx_bnum", f1(ty), f1(pk), "? \xB7 \u03A3 " + f1(sumCp)) : T("elx_bnum", f1(ty), f1(pk), f1(cp)), "#374151", sa);
       tt(x + 10, y2 + 91, w - 20, st.unk ? T("elx_main") : T("elx_main_k", st.ph, st.A, f1(st.kw)), "#6B7280", sa);
-      if (EL_METERS.some((pt) => pt.kind === "s" && pt.stand === g)) drawMeter(x + w - 26, y2 + 68, g);
+      if (EL_METERS.some((pt) => pt.kind === "s" && pt.stand === g)) drawMeter(LH ? x + w + 6 : x + w - 28, LH ? y2 + 16 : y2 + h + 8, g);
       return sc;
     };
     const MH = 48;
@@ -3488,7 +3488,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
         const CL = G.L.map((l) => [l, elCalc(l, off[l.id], sim)]);
         const rcd = EL_RCD[G.g];
         const main = mainOf(G.g);
-        let yDev = yS + SH, gap = 22;
+        let yDev = yS + SH, gap = EL_METERS.some((pt) => pt.kind === "s" && pt.stand === G.g) ? 48 : 22;
         if (main) {
           yDev += 10;
           drawMain(x + Math.max(0, (gw - Math.min(gw, 220)) / 2), yDev, Math.min(gw, 220), MH, G.g, CL);
@@ -3513,7 +3513,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
           gap = 12;
         }
         const yC = yDev + gap;
-        const yB = yC + CH + 16;
+        const yB = yC + CH + 44;
         stoj(x, yS, gw, SH, G.g, CL);
         CL.forEach(([l, q], i) => {
           const cx = x + i * (CW + GAP), c = cc(q);
@@ -3554,7 +3554,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
       }
       W = x - SG + PADX;
     } else {
-      const SW = 320, CW = 200, xS = PADX, xC0 = xS + SW + 24, xB0 = xC0 + CW + 34, MAXW = 990, RG = 14, GG = 22;
+      const SW = 320, CW = 200, xS = PADX, xC0 = xS + SW + 40, xB0 = xC0 + CW + 42, MAXW = 990, RG = 14, GG = 22;
       let y2 = 6, Wland = xB0 + MAXW + PADX;
       for (const G of groups) {
         const rcd = EL_RCD[G.g];
@@ -3566,7 +3566,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
           if (main) xC += MWP + 8;
           if (rcd) xC += RW + 10;
         }
-        const xB = xC + CW + 34;
+        const xB = xC + CW + 42;
         Wland = Math.max(Wland, xB + MAXW + PADX);
         const CL = G.L.map((l) => [l, elCalc(l, off[l.id], sim)]);
         const y0 = y2;
