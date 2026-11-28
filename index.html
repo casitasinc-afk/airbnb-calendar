@@ -3313,7 +3313,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
       return pp;
     };
     const divf = (n) => n >= 5 ? 0.75 : n >= 3 ? 0.85 : 1;
-    const BW = LH ? 132 : 104, BH = LH ? 42 : 28, BS = 140;
+    const BW = 132, BH = 42, BS = 140;
     const ptag = (x, y2, m, n) => {
       const s = sim[n] || {};
       const a = "sel|" + n;
@@ -3337,69 +3337,40 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
       const kc = lost === 1 ? "#DC2626" : lost > 0 ? "#EA580C" : ours === 1 ? c : "#D1D5DB";
       it.push({ t: "r", x: bx, y: y2, w: BW, h: BH, r: 8, f: fc, k: n === sel ? "#1D4ED8" : m.mv ? "#7C3AED" : kc, sw: n === sel ? 4 : 1.8, o: unc || m.mv ? 1 : 0, act: a });
       const nm = n.startsWith("internet") ? "Internet+sv\u011Btla" : n === "Prádelna" ? T("elx_pradelna") : n.split(" (")[0] + (unc ? " ?" : "");
+      tx(bx + 7, y2 + 19, fit(BW - 46, nm, 17), nm, lost === 1 ? "#991B1B" : ours === 1 ? "#111827" : "#6B7280", { b: ours === 1 ? 800 : 500, act: a });
+      ptag(bx + BW - 33, y2 + 6, m, n);
       const s = sim[n] || {};
-      if (!LH) {
-        tx(bx + 5, y2 + 13, fit(BW - 36, nm, 13), nm, lost === 1 ? "#991B1B" : ours === 1 ? "#111827" : "#6B7280", { b: ours === 1 ? 800 : 500, act: a });
-        ptag(bx + BW - 30, y2 + 3, m, n);
-        const meta = ["\xD8 " + f1(avg * (1 - lost)), mt || "\u2013"].filter(Boolean).join(" \xB7 ");
-        const tail = [ours === 0 ? T("el_other") : "", lost === 1 ? "\u26D4" : "", m.from !== l.id ? T("elx_from", m.from) : ""].filter(Boolean).join(" \xB7 ");
-        tt(bx + 5, y2 + 24, BW - 8, tail ? meta + " \xB7 " + tail : meta, tail ? "#B91C1C" : "#4B5563", a);
-      } else {
-        tx(bx + 7, y2 + 19, fit(BW - 46, nm, 17), nm, lost === 1 ? "#991B1B" : ours === 1 ? "#111827" : "#6B7280", { b: ours === 1 ? 800 : 500, act: a });
-        ptag(bx + BW - 33, y2 + 6, m, n);
-        const meta = ["\xD8 " + f1(avg * (1 - lost)) + " kW", mt || "\u2013", nph !== 3 && s.p == null ? T("elx_assm", "L" + (m.ph + 1)) : "", T("el_src_" + src)].filter(Boolean).join(" \xB7 ");
-        tt(bx + 7, y2 + 31, BW - 12, meta, "#4B5563", a);
-        const tail = [ours === 0 ? T("el_other") : ours === 2 ? "?" : "", unc ? T("elx_unc") : "", lost === 1 ? "\u26D4 " + T("el_nopow") : "", m.from !== l.id ? T("elx_from", m.from) : ""].filter(Boolean).join(" \xB7 ");
-        if (tail) tt(bx + 7, y2 + 39, BW - 12, tail, "#B91C1C", a);
-      }
+      const meta = ["\xD8 " + f1(avg * (1 - lost)) + " kW", mt || "\u2013", nph !== 3 && s.p == null ? T("elx_assm", "L" + (m.ph + 1)) : "", T("el_src_" + src)].filter(Boolean).join(" \xB7 ");
+      tt(bx + 7, y2 + 31, BW - 12, meta, "#4B5563", a);
+      const tail = [ours === 0 ? T("el_other") : ours === 2 ? "?" : "", unc ? T("elx_unc") : "", lost === 1 ? "\u26D4 " + T("el_nopow") : "", m.from !== l.id ? T("elx_from", m.from) : ""].filter(Boolean).join(" \xB7 ");
+      if (tail) tt(bx + 7, y2 + 39, BW - 12, tail, "#B91C1C", a);
     };
-    const CH = LH ? 156 : 82;
+    const CH = 156;
     const cable = (cx, y2, w, l, q, c) => {
       l = elLineOf(l);
       const dead = !q.act;
       const ed = edit === "j:" + l.id;
       const ja = "ed|j|" + l.id;
-            it.push({ t: "r", x: cx, y: y2, w, h: CH, r: 10, f: "#FFFFFF", k: ed ? "#1D4ED8" : c, sw: ed ? 4 : 2.5, d: "k" + l.id, act: ja });
+      it.push({ t: "r", x: cx, y: y2, w, h: CH, r: 10, f: "#FFFFFF", k: ed ? "#1D4ED8" : c, sw: ed ? 4 : 2.5, d: "k" + l.id, act: ja });
+      tx(cx + 10, y2 + 28, 26, elCab(l), "#111827", { b: 800, act: ja });
+      tx(cx + w - 10, y2 + 27, 20, dead ? "\u26D4" : q.pp + "\xA0%", ed ? "#1D4ED8" : c, { b: 800, a: "end", act: ja });
+      tx(cx + 10, y2 + 44, 12, (l.id === "10-14B" ? T("elx_panel_14b") : T("elx_j", l.id)) + "  ✎", "#374151", { b: 700, act: ja });
+      if (EL_METERS.some((pt) => pt.kind === "j" && pt.line === l.id)) { const mid = EL_METERS.find((pt) => pt.kind === "j" && pt.line === l.id); if (mid) drawMeter(cx + w - 26, y2 + CH - 38, mid.id); }
       const ak = l.ak ? l.ak * q.act / (l.ph || 3) : 0;
-      const jlab = (l.id === "10-14B" ? T("elx_panel_14b") : T("elx_j", l.id)) + "  ✎";
-      const rate = T("elx_bnum", f1(q.typ), f1(q.peak), (!elAmpOf(l.id)&&!(l.A>0)) ? "?" : f1(q.cap)) + (ak ? " · " + T("elx_alt", f1(l.ak || 0), Math.round(100 * q.peak / (l.ak || 1))) : " · " + ((!elAmpOf(l.id)&&!(l.A>0)) ? T("elx_rate_unk") : T("elx_rate_ph", l.ph || 3, l.A, f1(l.kw))));
-      const midJ = EL_METERS.find((pt) => pt.kind === "j" && pt.line === l.id);
-      if (!LH) {
-        tx(cx + 6, y2 + 18, 18, elCab(l), "#111827", { b: 800, act: ja });
-        tx(cx + w - (midJ ? 30 : 6), y2 + 17, 13, dead ? "⛔" : q.pp + "\xA0%", ed ? "#1D4ED8" : c, { b: 800, a: "end", act: ja });
-        if (midJ) drawMeter(cx + w - 24, y2 + 3, midJ.id);
-        tx(cx + 6, y2 + 32, fit(w - 12, jlab, 10), jlab, "#374151", { b: 700, act: ja });
-        bar(cx + 6, y2 + 38, w - 12, 8, q.cap, q.typ, q.peak, false, dead, ak);
-        tt(cx + 6, y2 + 52, w - 12, rate, ak ? "#92400E" : "#374151", ja);
-        const pw = (w - 12) / 3;
-        [0, 1, 2].forEach((p) => {
-          const px = cx + 6 + p * pw, py = y2 + 62, on = !q.off.has(p);
-          const pa = q.peak ? q.P[p] * q.typ / q.peak : 0;
-          const act = `ph|${l.id}|${p}`;
-          it.push({ t: "r", x: px, y: py, w: 20, h: 12, r: 6, f: on ? PHC[p] : "#FFFFFF", k: PHC[p], sw: 1.2, act });
-          tx(px + 10, py + 9, 8, "L" + (p + 1), on ? "#FFFFFF" : PHC[p], { b: 800, a: "middle", act });
-          bar(px + 22, py + 3, Math.max(10, pw - 26), 6, 100, pa, q.P[p], false, !on);
-        });
-      } else {
-        tx(cx + 10, y2 + 28, 26, elCab(l), "#111827", { b: 800, act: ja });
-        tx(cx + w - 10, y2 + 27, 20, dead ? "⛔" : q.pp + "\xA0%", ed ? "#1D4ED8" : c, { b: 800, a: "end", act: ja });
-        tx(cx + 10, y2 + 44, 12, jlab, "#374151", { b: 700, act: ja });
-        if (midJ) drawMeter(cx + w - 26, y2 + CH - 38, midJ.id);
-        bar(cx + 10, y2 + 52, w - 20, 13, q.cap, q.typ, q.peak, false, dead, ak);
-        tt(cx + 10, y2 + 76, w - 20, rate, ak ? "#92400E" : "#374151", ja);
-        [0, 1, 2].forEach((p) => {
-          const py = y2 + 86 + p * 18, on = !q.off.has(p);
-          const pa = q.peak ? q.P[p] * q.typ / q.peak : 0;
-          const act = `ph|${l.id}|${p}`;
-          it.push({ t: "r", x: cx + 10, y: py, w: 26, h: 14, r: 7, f: on ? PHC[p] : "#FFFFFF", k: PHC[p], sw: 1.5, act });
-          tx(cx + 23, py + 10.5, 9.5, "L" + (p + 1), on ? "#FFFFFF" : PHC[p], { b: 800, a: "middle", act });
-          bar(cx + 42, py + 3.5, w - 86, 7, 100, pa, q.P[p], false, !on);
-          tx(cx + w - 10, py + 10.5, 9.5, on ? q.P[p] + "\xA0%" : T("el_off"), on ? col(q.P[p]) : "#6B7280", { b: 700, a: "end", act });
-        });
-        tt(cx + 10, y2 + CH - 7, w - 20, T("elx_phas"), "#6B7280");
-      }
+      bar(cx + 10, y2 + 52, w - 20, 13, q.cap, q.typ, q.peak, false, dead, ak);
+      tt(cx + 10, y2 + 76, w - 20, T("elx_bnum", f1(q.typ), f1(q.peak), (!elAmpOf(l.id)&&!(l.A>0))?"?":f1(q.cap)) + (ak ? " \xB7 " + T("elx_alt", f1(l.ak || 0), Math.round(100 * q.peak / (l.ak || 1))) : " \xB7 " + ((!elAmpOf(l.id)&&!(l.A>0))?T("elx_rate_unk"):T("elx_rate_ph", l.ph || 3, l.A, f1(l.kw)))), ak ? "#92400E" : "#374151", ja);
+      [0, 1, 2].forEach((p) => {
+        const py = y2 + 86 + p * 18, on = !q.off.has(p);
+        const pa = q.peak ? q.P[p] * q.typ / q.peak : 0;
+        const act = `ph|${l.id}|${p}`;
+        it.push({ t: "r", x: cx + 10, y: py, w: 26, h: 14, r: 7, f: on ? PHC[p] : "#FFFFFF", k: PHC[p], sw: 1.5, act });
+        tx(cx + 23, py + 10.5, 9.5, "L" + (p + 1), on ? "#FFFFFF" : PHC[p], { b: 800, a: "middle", act });
+        bar(cx + 42, py + 3.5, w - 86, 7, 100, pa, q.P[p], false, !on);
+        tx(cx + w - 10, py + 10.5, 9.5, on ? q.P[p] + "\xA0%" : T("el_off"), on ? col(q.P[p]) : "#6B7280", { b: 700, a: "end", act });
+      });
+      tt(cx + 10, y2 + CH - 7, w - 20, T("elx_phas"), "#6B7280");
     };
-    const SH = LH ? 104 : 100;
+    const SH = 104;
     const drawMeter = (x, y2, id) => {
       const on = edit === "m:" + id;
       const last = elMeterList(id)[0];
@@ -3418,31 +3389,19 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
       const ed = edit === "s:" + g;
       const sa = "ed|s|" + g;
       it.push({ t: "r", x, y: y2, w, h, r: 12, f: tint(sp), k: ed ? "#1D4ED8" : sc, sw: ed ? 4 : 2.5, d: "st" + g, act: sa });
-      const word = T("elx_st", "").trim();
+      const t = T("elx_st", g) + "  ✎";
+      tx(x + 10, y2 + 30, 32, t, "#0A0A0A", { b: 900, act: sa });
+      tx(x + w - 10, y2 + 29, 20, sp + "\xA0%", ed ? "#1D4ED8" : sc, { b: 800, a: "end", act: sa });
       const mid = elMidOf();
       const brIds = CL.map(([l]) => l.id.split("-")[1]);
       if (CL.some(([l]) => l.id === mid.line) && !brIds.includes("14B")) brIds.push("14B");
-      const midS = EL_METERS.find((pt) => pt.kind === "s" && pt.stand === g);
-      if (!LH) {
-        tx(x + 6, y2 + 26, 32, word, "#0A0A0A", { b: 900, act: sa });
-        tx(x + 6, y2 + 54, 32, g + "  ✎", "#0A0A0A", { b: 900, act: sa });
-        tx(x + w - (midS ? 30 : 6), y2 + 52, 13, sp + "\xA0%", ed ? "#1D4ED8" : sc, { b: 800, a: "end", act: sa });
-        if (midS) drawMeter(x + w - 24, y2 + 36, g);
-        tx(x + 6, y2 + 68, fit(w - 12, brIds.join(" \xB7 "), 9), brIds.join(" \xB7 "), "#374151", { b: 600, act: sa });
-        bar(x + 6, y2 + 74, w - 12, 8, cp, ty, pk, st.unk);
-        tt(x + 6, y2 + 90, w - 12, st.unk ? T("elx_bnum", f1(ty), f1(pk), "?") : T("elx_bnum", f1(ty), f1(pk), f1(cp)), "#374151", sa);
-      } else {
-        const tlab = T("elx_st", g) + "  ✎";
-        tx(x + 10, y2 + 30, 32, tlab, "#0A0A0A", { b: 900, act: sa });
-        tx(x + w - 10, y2 + 29, 20, sp + "\xA0%", ed ? "#1D4ED8" : sc, { b: 800, a: "end", act: sa });
-        const br = T("elx_br", brIds.join(" \xB7 "));
-        tx(x + 10, y2 + 49, fit(w - 20, br, 12), br, "#374151", { b: 600, act: sa });
-        bar(x + 10, y2 + 57, w - 20, 13, cp, ty, pk, st.unk);
-        tt(x + 10, y2 + 80, w - 20, st.unk ? T("elx_bnum", f1(ty), f1(pk), "? \xB7 \u03A3 " + f1(sumCp)) : T("elx_bnum", f1(ty), f1(pk), f1(cp)), "#374151", sa);
-        tt(x + 10, y2 + 91, w - 20, st.unk ? T("elx_main") : T("elx_main_k", st.ph, st.A, f1(st.kw)), "#6B7280", sa);
-        if (midS) drawMeter(x + w - 26, y2 + 68, g);
-      }
-            return sc;
+      const br = T("elx_br", brIds.join(" \xB7 "));
+      tx(x + 10, y2 + 49, fit(w - 20, br, 12), br, "#374151", { b: 600, act: sa });
+      bar(x + 10, y2 + 57, w - 20, 13, cp, ty, pk, st.unk);
+      tt(x + 10, y2 + 80, w - 20, st.unk ? T("elx_bnum", f1(ty), f1(pk), "? \xB7 \u03A3 " + f1(sumCp)) : T("elx_bnum", f1(ty), f1(pk), f1(cp)), "#374151", sa);
+      tt(x + 10, y2 + 91, w - 20, st.unk ? T("elx_main") : T("elx_main_k", st.ph, st.A, f1(st.kw)), "#6B7280", sa);
+      if (EL_METERS.some((pt) => pt.kind === "s" && pt.stand === g)) drawMeter(x + w - 26, y2 + 68, g);
+      return sc;
     };
     const MH = 48;
     const mainOf = (g) => (g === "10A" && !elStandOf(g).unk ? elStandOf(g) : null);
@@ -3457,7 +3416,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
       const lab = T("elx_prot", st.ph, st.A) + "  ✎";
       tx(x + w / 2, y + 15, fit(w - 10, lab, 13), lab, "#111827", { b: 800, a: "middle", act: sa });
       bar(x + 8, y + 20, w - 16, 8, st.kw, ty, pk, false);
-      const sub = !LH ? T("elx_rate_ph", st.ph, st.A, f1(st.kw)) + " \xB7 " + sp + " %" : T("elx_prot_load", st.ph, st.A, f1(st.kw), f1(pk), sp);
+      const sub = T("elx_prot_load", st.ph, st.A, f1(st.kw), f1(pk), sp);
       tx(x + w / 2, y + 42, fit(w - 10, sub, 10), sub, "#374151", { b: 600, a: "middle", act: sa });
     };
     const boards = (l, q) => {
@@ -3495,34 +3454,6 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
         ampH = 16;
       }
       if (!B.sk.length) return 30 + ampH;
-      if (!LH) {
-        const ch = 13, fz = 8;
-        let cx = x, cy = y2 + 26 + ampH;
-        const hl = T("elx_sockh");
-        tx(cx, cy + 10, fz, hl, "#6B7280", { b: 700 });
-        cx += hl.length * fz * 0.56 + 4;
-        const items = B.sk.map(([s, u]) => (u === 0 || u === 2 ? s + (u === 2 ? "?" : "") : s));
-        let iSk = 0;
-        while (iSk < items.length) {
-          const lab = items[iSk];
-          const cw = lab.length * fz * 0.58 + 7;
-          const remain = items.length - iSk;
-          const plusW = remain > 1 ? (("+" + remain).length * fz * 0.58 + 7) : 0;
-          if (cx + cw + (remain > 1 ? plusW + 2 : 0) > x + w && iSk > 0) break;
-          if (cx + cw > x + w && iSk === 0) break;
-          it.push({ t: "r", x: cx, y: cy, w: cw, h: ch, r: 6, f: "#FFFFFF", k: "#6B7280", sw: 1 });
-          tx(cx + cw / 2, cy + 10, fz, lab, "#1F2937", { b: 700, a: "middle" });
-          cx += cw + 2;
-          iSk++;
-        }
-        if (iSk < items.length) {
-          const lab = "+" + (items.length - iSk);
-          const cw = lab.length * fz * 0.58 + 7;
-          it.push({ t: "r", x: cx, y: cy, w: cw, h: ch, r: 6, f: "#F9FAFB", k: "#9CA3AF", sw: 1 });
-          tx(cx + cw / 2, cy + 10, fz, lab, "#6B7280", { b: 700, a: "middle" });
-        }
-        return cy + ch + 3 - y2;
-      }
       const ch = 14, fz = 9;
       let cx = x, cy = y2 + 29 + ampH;
       const hl = T("elx_sockh");
@@ -3550,78 +3481,78 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
     const cc = (q) => !q.act ? "#6B7280" : q.off.size ? "#DC2626" : col(q.pp);
     let W = 0, H = 0;
     if (!LH) {
-      /* t424u: four equal narrow columns; cables and boat lists stack vertically so 8, 9, 10, 10A and 14B all fit on a portrait phone at default zoom */
-      const CW = 120, SG = 8, yS = 4, RH = 30, side = 6;
-      let x = side;
+      const CW = 150, GAP = 10, SG = 24, yS = 6, RH = 36;
+      let x = PADX;
       for (const G of groups) {
-        const gw = CW;
+        const gw = Math.max(320, G.L.length * CW + (G.L.length - 1) * GAP);
         const CL = G.L.map((l) => [l, elCalc(l, off[l.id], sim)]);
         const rcd = EL_RCD[G.g];
         const main = mainOf(G.g);
-        stoj(x, yS, gw, SH, G.g, CL);
-        let yDev = yS + SH, gap = 10;
+        let yDev = yS + SH, gap = 22;
         if (main) {
-          yDev += 6;
-          it.push({ t: "l", pts: `${x + gw / 2},${yS + SH} ${x + gw / 2},${yDev}`, k: "#374151", sw: 3 });
-          drawMain(x, yDev, gw, MH, G.g, CL);
+          yDev += 10;
+          drawMain(x + Math.max(0, (gw - Math.min(gw, 220)) / 2), yDev, Math.min(gw, 220), MH, G.g, CL);
+          it.push({ t: "l", pts: `${x + gw / 2},${yS + SH} ${x + gw / 2},${yDev}`, k: "#374151", sw: 4 });
           yDev += MH;
-          gap = 8;
+          gap = 12;
         }
         if (rcd) {
-          yDev += main ? 6 : 8;
-          const rw = gw, rx = x, ry = yDev;
+          yDev += main ? 8 : 10;
+          const rw = Math.min(gw - 12, 200);
+          const rx = x + (gw - rw) / 2, ry = yDev;
           const rk = "#C2410C";
-          it.push({ t: "l", pts: `${x + gw / 2},${yDev - (main ? 6 : 8)} ${x + gw / 2},${ry}`, k: rk, sw: 3 });
+          it.push({ t: "l", pts: `${x + gw / 2},${yDev - (main ? 8 : 10)} ${x + gw / 2},${ry}`, k: rk, sw: 4 });
           it.push({ t: "r", x: rx, y: ry, w: rw, h: RH, r: 8, f: "#FFF7ED", k: rk, sw: 2, d: "rcd" + G.g });
           const lab = T("elx_rcd", rcd.A);
-          tx(rx + rw / 2, ry + 12, fit(rw - 8, lab, 11), lab, "#9A3412", { b: 800, a: "middle" });
+          tx(rx + rw / 2, ry + 14, fit(rw - 10, lab, 13), lab, "#9A3412", { b: 800, a: "middle" });
           const rkw = elKw(rcd.ph || 3, rcd.A);
-          const sub = T("elx_rate_ph", rcd.ph || 3, rcd.A, f1(rkw));
-          tx(rx + rw / 2, ry + 24, fit(rw - 8, sub, 9), sub, "#9A3412", { b: 600, a: "middle" });
+          const rpk = CL.reduce((a, [, q]) => a + q.peak, 0);
+          const sub = T("elx_rcd_ph", rcd.ph || 3, rcd.A, f1(rkw)) + " · ❄ " + f1(rpk) + " / " + f1(rkw) + " kW";
+          tx(rx + rw / 2, ry + 28, fit(rw - 10, sub, 10), sub, "#9A3412", { b: 600, a: "middle" });
           yDev += RH;
-          gap = 8;
+          gap = 12;
         }
-        yDev += gap;
-        let y = yDev;
-        CL.forEach(([l, q], iCab) => {
-          const c = cc(q);
-          const yC = y;
-          const xFrom = x + gw / 2;
-          it.push({ t: "l", pts: `${xFrom},${iCab === 0 ? yDev - gap : yC - 8} ${xFrom},${yC}`, k: c, sw: 3 });
-          cable(x, yC, gw, l, q, c);
-          y = yC + CH + 6;
-          const bus = x + 5;
+        const yC = yDev + gap;
+        const yB = yC + CH + 16;
+        stoj(x, yS, gw, SH, G.g, CL);
+        CL.forEach(([l, q], i) => {
+          const cx = x + i * (CW + GAP), c = cc(q);
+          const yFrom = yDev;
+          const xFrom = (main || rcd) ? x + gw / 2 : cx + CW / 2;
+          it.push({ t: "l", pts: `${xFrom},${yFrom} ${cx + CW / 2},${yFrom} ${cx + CW / 2},${yC}`, k: c, sw: 4 });
+          cable(cx, yC, CW, l, q, c);
+          let y2 = yB;
+          const bus = cx + 6;
           for (const B of boards(l, q)) {
-            const y0b = y;
+            const y0b = y2;
             if (B.mid) {
-              const skH = B.sk.length ? 16 : 0;
-              const hBox = 30 + 16 + skH + B.ms.length * (BH + 4) + 8;
-              it.push({ t: "r", x: x, y: y0b, w: gw, h: hBox, r: 8, f: "#FFF7ED", k: "#C2410C", sw: 2, d: "mid14B", act: "ed|v|14B" });
-              y += 3;
-              y += bhead(x + 3, y, gw - 6, B, q);
+              const skH = B.sk.length ? 22 : 0;
+              const hBox = 30 + 16 + skH + B.ms.length * (BH + 5) + 10;
+              it.push({ t: "r", x: cx, y: y0b, w: CW, h: hBox, r: 8, f: "#FFF7ED", k: "#C2410C", sw: 2, d: "mid14B", act: "ed|v|14B" });
+              y2 += 4;
+              y2 += bhead(cx + 4, y2, CW - 8, B, q);
               for (const m of B.ms) {
-                it.push({ t: "l", pts: `${bus},${y + BH / 2} ${x + 10},${y + BH / 2}`, k: "#C2410C", sw: 1.5 });
-                boat(m, x + 8, y, l, c);
-                y += BH + 4;
+                it.push({ t: "l", pts: `${bus},${y2 + BH / 2} ${cx + 14},${y2 + BH / 2}`, k: "#C2410C", sw: 1.5 });
+                boat(m, cx + 16, y2, l, c);
+                y2 += BH + 5;
               }
-              y = Math.max(y, y0b + hBox) + 8;
+              y2 = y0b + hBox + 10;
             } else {
-              y += bhead(x + 2, y, gw - 4, B, q);
+              y2 += bhead(cx + 2, y2, CW - 4, B, q);
               for (const m of B.ms) {
-                it.push({ t: "l", pts: `${bus},${y + BH / 2} ${x + 10},${y + BH / 2}`, k: "#9CA3AF", sw: 1.5 });
-                boat(m, x + 8, y, l, c);
-                y += BH + 4;
+                it.push({ t: "l", pts: `${bus},${y2 + BH / 2} ${cx + 14},${y2 + BH / 2}`, k: "#9CA3AF", sw: 1.5 });
+                boat(m, cx + 16, y2, l, c);
+                y2 += BH + 5;
               }
-              y += 6;
+              y2 += 8;
             }
           }
-          it.push({ t: "l", pts: `${bus},${yC + CH} ${bus},${y - 10 - BH / 2}`, k: c, sw: 2.5 });
-          y += 8;
-          H = Math.max(H, y);
+          it.push({ t: "l", pts: `${bus},${yC + CH} ${bus},${y2 - 13 - BH / 2}`, k: c, sw: 2.5 });
+          H = Math.max(H, y2);
         });
         x += gw + SG;
       }
-      W = x - SG + side;
+      W = x - SG + PADX;
     } else {
       const SW = 320, CW = 200, xS = PADX, xC0 = xS + SW + 24, xB0 = xC0 + CW + 34, MAXW = 990, RG = 14, GG = 22;
       let y2 = 6, Wland = xB0 + MAXW + PADX;
@@ -3792,11 +3723,11 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
   function elClampFx(x,w,vpW){return w<=vpW?Math.round((vpW-w)/2):Math.max(vpW-w,Math.min(0,x))}
   let EL_FX=0;
   function elFit(){const vp=document.querySelector("#tech-panel [data-el-vp]"),sv=vp&&vp.querySelector("svg");if(!vp||!sv)return;
-    const [W,H]=EL_WH,availW=vp.clientWidth,availH=Math.max(120,vp.clientHeight);
-    /* t424u: contain-fit on portrait so all 4 columns stay on screen; compact scene fills the height */
-    const topPad=EL_LAY!=="h"?8:0,botPad=EL_LAY!=="h"?44:0,innerH=Math.max(120,availH-topPad-botPad),sFit=Math.min(availW/W,innerH/H),h=Math.floor(sFit*H),w=Math.floor(sFit*W);
+    const [W,H]=EL_WH,availW=vp.clientWidth,availH=Math.max(120,vp.clientHeight),contain=Math.min(availW,availH*W/H);
+    /* t428u: restore t419u/t420u wide portrait – fill height at default zoom, pan sideways for 10/10A */
+    const fillH=EL_LAY!=="h"&&contain*H/W<availH-2,topPad=fillH?8:0,botPad=fillH?44:0,h=Math.floor(fillH?Math.max(120,availH-topPad-botPad):contain*H/W),w=Math.floor(h*W/H);
     EL_FX=elClampFx(EL_FX,w,availW);
-    const top=topPad+((innerH>h)?Math.round((innerH-h)/2):0);
+    const top=fillH?topPad:((availH>h)?Math.round((availH-h)/2):0);
     sv.style.position="absolute";sv.style.margin="0";sv.style.width=w+"px";sv.style.height=h+"px";sv.style.left=EL_FX+"px";sv.style.top=top+"px"}
   // t366u: landscape drawing when the screen is wider than tall
   let EL_LAY="v";function elLay(){return innerWidth>innerHeight*1.15&&innerWidth>=640?"h":"v"}
