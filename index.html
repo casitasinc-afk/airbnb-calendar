@@ -3794,7 +3794,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
   function elFit(){const vp=document.querySelector("#tech-panel [data-el-vp]"),sv=vp&&vp.querySelector("svg");if(!vp||!sv)return;
     const [W,H]=EL_WH,availW=vp.clientWidth,availH=Math.max(120,vp.clientHeight);
     /* t424u: contain-fit on portrait so all 4 columns stay on screen; compact scene fills the height */
-    const topPad=EL_LAY!=="h"?36:0,botPad=EL_LAY!=="h"?56:0,innerH=Math.max(120,availH-topPad-botPad),sFit=Math.min(availW/W,innerH/H),h=Math.floor(sFit*H),w=Math.floor(sFit*W);
+    const topPad=EL_LAY!=="h"?8:0,botPad=EL_LAY!=="h"?44:0,innerH=Math.max(120,availH-topPad-botPad),sFit=Math.min(availW/W,innerH/H),h=Math.floor(sFit*H),w=Math.floor(sFit*W);
     EL_FX=elClampFx(EL_FX,w,availW);
     const top=topPad+((innerH>h)?Math.round((innerH-h)/2):0);
     sv.style.position="absolute";sv.style.margin="0";sv.style.width=w+"px";sv.style.height=h+"px";sv.style.left=EL_FX+"px";sv.style.top=top+"px"}
@@ -3855,10 +3855,11 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
     return h}
 
   function elChrome(){
-    const top="max(6px, env(safe-area-inset-top))",right="max(6px, env(safe-area-inset-right))",bot="max(8px, env(safe-area-inset-bottom))";
-    const info="pointer-events:auto;position:absolute;top:"+top+";right:"+right+";width:28px;height:28px;border:0;border-radius:999px;background:"+ (EL_INFO ? "rgba(238,242,255,.95)" : "rgba(255,255,255,.86)") + ";box-shadow:0 1px 2px rgba(0,0,0,.14);color:#374151;cursor:pointer;touch-action:manipulation;padding:0;font:italic 800 14px Georgia,Times,serif";
-    const home="pointer-events:auto;position:absolute;right:max(8px, env(safe-area-inset-right));bottom:"+bot+";width:44px;height:44px;border:0;border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.22);color:#111827;cursor:pointer;touch-action:manipulation;padding:0;display:flex;align-items:center;justify-content:center";
-    return `<div data-el-chrome style="pointer-events:none"><button type="button" data-el-info aria-pressed="${EL_INFO}" aria-label="${esc(T("elx_info_btn"))}" title="${esc(T("elx_info_btn"))}" style="${info}">i</button><button type="button" data-el-home data-tech-close aria-label="${esc(T("elx_home"))}" title="${esc(T("elx_home"))}" style="${home}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 10.2V21h13V10.2"/><path d="M9.5 21v-6.5h5V21"/></svg></button></div>`;
+    const bot="max(8px, env(safe-area-inset-bottom))",right="max(8px, env(safe-area-inset-right))";
+    const hit="width:32px;height:32px;border:0;border-radius:999px;background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation;padding:0;display:flex;align-items:center;justify-content:center";
+    const vis="width:22px;height:22px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center";
+    const infoBg=EL_INFO?"rgba(238,242,255,.95)":"rgba(255,255,255,.92)";
+    return `<div data-el-chrome style="pointer-events:none"><div style="pointer-events:auto;position:absolute;right:${right};bottom:${bot};display:flex;align-items:center;gap:4px"><button type="button" data-el-info aria-pressed="${EL_INFO}" aria-label="${esc(T("elx_info_btn"))}" title="${esc(T("elx_info_btn"))}" style="${hit}"><span style="${vis};background:${infoBg};color:#374151;font:italic 800 11px Georgia,Times,serif">i</span></button><button type="button" data-el-home data-tech-close aria-label="${esc(T("elx_home"))}" title="${esc(T("elx_home"))}" style="${hit}"><span style="${vis};background:#fff;color:#111827"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5"/><path d="M5.5 10.2V21h13V10.2"/><path d="M9.5 21v-6.5h5V21"/></svg></span></button></div></div>`;
   }
   function elInfoSheet(details){
     const f1=x=>{const v=(+x).toFixed(1);return LANG==="gb"?v:v.replace(".",",")};
