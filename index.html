@@ -3700,8 +3700,9 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
   function elUnits(vp,cx,cy){const sv=vp.querySelector("svg"),r=sv.getBoundingClientRect(),k=EL_WH[0]/(r.width||1);return [(cx-r.left)*k,(cy-r.top)*k,k]}
   function elZoomBtn(z){const vp=document.querySelector("#tech-panel [data-el-vp]");if(z==="fit"){EL_V={s:1,x:0,y:0};EL_SCROLL={x:0,y:0};elFit(true);return}if(!vp)return;const r=vp.getBoundingClientRect();elZoomAt(z==="in"?1.6:1/1.6,r.left+r.width/2,r.top+r.height/2)}
   document.addEventListener("input",e=>{const inp=e.target&&e.target.closest&&e.target.closest("[data-el-cus-a]");if(!inp)return;EL_CUS={ph:EL_CUS.ph,A:Math.max(1,Math.min(125,+inp.value||0))};});
+  /* t433u: 1-finger move must not set EL_DRAG — leftover drag swallowed the next tap (boat select / phase assign). Native scroll already suppresses click after a pan. EL_DRAG is only for pinch and double-tap. */
   document.addEventListener("pointerdown",e=>{const vp=e.target.closest&&e.target.closest("[data-el-vp]");if(!vp)return;EL_PTR.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,vp});EL_DRAG=false;});
-  document.addEventListener("pointermove",e=>{const p=EL_PTR.get(e.pointerId);if(!p)return;if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>6)EL_DRAG=true;p.x=e.clientX;p.y=e.clientY;});
+  document.addEventListener("pointermove",e=>{const p=EL_PTR.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;});
   let EL_TAP=0,EL_TAPX=0,EL_TAPY=0;
   const elUp=e=>{const p=EL_PTR.get(e.pointerId);EL_PTR.delete(e.pointerId);if(EL_PTR.size<2)EL_PINCH=null;if(EL_PTR.size===0&&p&&!EL_DRAG){const now=performance.now();if(now-EL_TAP<320&&Math.hypot(e.clientX-EL_TAPX,e.clientY-EL_TAPY)<28){const target=Math.abs((EL_V.s||1)-1)<0.08?((EL_BASE&&EL_BASE.sMin)||1):1;elZoomTo(target,e.clientX,e.clientY);EL_TAP=0;EL_DRAG=true}else{EL_TAP=now;EL_TAPX=e.clientX;EL_TAPY=e.clientY}}};
   document.addEventListener("pointerup",elUp);document.addEventListener("pointercancel",elUp);
