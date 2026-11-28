@@ -3695,20 +3695,20 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
   function elZoomAt(f,ux,uy){const s0=EL_V.s,s1=Math.min(8,Math.max(1,s0*f));EL_V.x=ux-(ux-EL_V.x)*s1/s0;EL_V.y=uy-(uy-EL_V.y)*s1/s0;EL_V.s=s1;elApplyV()}
   function elScroller(el){let n=el.parentElement;while(n){const o=getComputedStyle(n).overflowY;if((o==="auto"||o==="scroll")&&n.scrollHeight>n.clientHeight)return n;n=n.parentElement}return document.scrollingElement}
   function elUnits(vp,cx,cy){const sv=vp.querySelector("svg"),r=sv.getBoundingClientRect(),k=EL_WH[0]/r.width;return [(cx-r.left)*k,(cy-r.top)*k,k]}
-  function elZoomBtn(z){const [W,H]=EL_WH;if(z==="fit"){EL_V={s:1,x:0,y:0};elApplyV();return}elZoomAt(z==="in"?1.6:1/1.6,W/2,H/2)}
+  function elZoomBtn(z){const [W,H]=EL_WH;if(z==="fit"){EL_V={s:1,x:0,y:0};EL_FX=0;elApplyV();elFit();return}elZoomAt(z==="in"?1.6:1/1.6,W/2,H/2)}
   document.addEventListener("input",e=>{const inp=e.target&&e.target.closest&&e.target.closest("[data-el-cus-a]");if(!inp)return;EL_CUS={ph:EL_CUS.ph,A:Math.max(1,Math.min(125,+inp.value||0))};});
   document.addEventListener("pointerdown",e=>{const vp=e.target.closest&&e.target.closest("[data-el-vp]");if(!vp)return;EL_PTR.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,vp});EL_DRAG=false;
     if(EL_PTR.size===2){const [a,b]=[...EL_PTR.values()];EL_PINCH={d:Math.hypot(a.x-b.x,a.y-b.y)||1}}});
   document.addEventListener("pointermove",e=>{const p=EL_PTR.get(e.pointerId);if(!p)return;
     if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>6)EL_DRAG=true;
-    if(EL_PTR.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(EL_V.s<=1.001){const sc=elScroller(p.vp);if(sc)sc.scrollTop-=dy;return}const [,,k]=elUnits(p.vp,e.clientX,e.clientY);EL_V.x+=dx*k;EL_V.y+=dy*k;elApplyV();e.preventDefault();return}
+    if(EL_PTR.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(EL_V.s<=1.001){const sv=p.vp.querySelector("svg");if(sv&&sv.offsetWidth>p.vp.clientWidth+1){EL_FX=elClampFx(EL_FX+dx,sv.offsetWidth,p.vp.clientWidth);sv.style.left=EL_FX+"px";e.preventDefault();return}const sc=elScroller(p.vp);if(sc)sc.scrollTop-=dy;return}const [,,k]=elUnits(p.vp,e.clientX,e.clientY);EL_V.x+=dx*k;EL_V.y+=dy*k;elApplyV();e.preventDefault();return}
     p.x=e.clientX;p.y=e.clientY;
     if(EL_PTR.size===2&&EL_PINCH){const [a,b]=[...EL_PTR.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1;const [ux,uy]=elUnits(p.vp,(a.x+b.x)/2,(a.y+b.y)/2);elZoomAt(d/EL_PINCH.d,ux,uy);EL_PINCH.d=d;EL_DRAG=true;e.preventDefault()}},{passive:false});
   const elUp=e=>{EL_PTR.delete(e.pointerId);if(EL_PTR.size<2)EL_PINCH=null};
   document.addEventListener("pointerup",elUp);document.addEventListener("pointercancel",elUp);
   document.addEventListener("click",e=>{if(EL_DRAG&&e.target.closest&&e.target.closest("[data-el-vp]")){EL_DRAG=false;e.stopPropagation();e.preventDefault()}},true);
   const elIn=e=>e.target&&e.target.closest&&e.target.closest("[data-el-vp]");
-  for(const t of ["touchstart","touchmove","touchend","touchcancel"])document.addEventListener(t,e=>{if(elIn(e)){e.stopPropagation();if(t==="touchmove"&&EL_V.s>1.001)e.preventDefault()}},{capture:true,passive:false});
+  for(const t of ["touchstart","touchmove","touchend","touchcancel"])document.addEventListener(t,e=>{if(elIn(e)){e.stopPropagation();if(t==="touchmove"&&(EL_V.s>1.001||(elIn(e).querySelector("svg")&&elIn(e).querySelector("svg").offsetWidth>elIn(e).clientWidth+1)))e.preventDefault()}},{capture:true,passive:false});
   for(const t of ["gesturestart","gesturechange","gestureend"])document.addEventListener(t,e=>{if(elIn(e)){e.stopPropagation();e.preventDefault()}},{capture:true,passive:false});
   document.addEventListener("wheel",e=>{const vp=elIn(e);if(!vp)return;e.preventDefault();e.stopPropagation();const [ux,uy]=elUnits(vp,e.clientX,e.clientY);elZoomAt(Math.exp(-Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?16:1)))*(e.ctrlKey?0.01:0.0025)),ux,uy)},{capture:true,passive:false});
   function elSvg(sc){const A=p=>p.act?` data-el-act="${esc(p.act)}" style="cursor:pointer"`:"";let s="";
@@ -3719,9 +3719,15 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
       else if(p.t==="x")s+=`<text x="${p.x}" y="${p.y}" font-size="${(+p.s).toFixed(2)}"${p.b?` font-weight="${p.b}"`:""} fill="${p.f||"#111827"}"${p.a?` text-anchor="${p.a}"`:""}${A(p)}>${esc(p.tx)}</text>`}
     return s}
   // t365u: fit the scheme to the full-screen panel (width ≤ container, height ≤ rest of the screen)
+  function elClampFx(x,w,vpW){return w<=vpW?Math.round((vpW-w)/2):Math.max(vpW-w,Math.min(0,x))}
+  let EL_FX=0;
   function elFit(){const vp=document.querySelector("#tech-panel [data-el-vp]"),sv=vp&&vp.querySelector("svg");if(!vp||!sv)return;
-    const [W,H]=EL_WH,availW=vp.clientWidth,availH=Math.max(120,vp.clientHeight),w=Math.min(availW,availH*W/H);
-    sv.style.width=Math.floor(w)+"px";sv.style.height=Math.floor(w*H/W)+"px";sv.style.margin="auto"}
+    const [W,H]=EL_WH,availW=vp.clientWidth,availH=Math.max(120,vp.clientHeight),contain=Math.min(availW,availH*W/H);
+    /* t419u/t420u: keep the 4 stand columns; on portrait fill the screen height at default zoom (pan sideways) */
+    const fillH=EL_LAY!=="h"&&contain*H/W<availH-2,topPad=fillH?48:0,botPad=fillH?52:0,h=Math.floor(fillH?Math.max(120,availH-topPad-botPad):contain*H/W),w=Math.floor(h*W/H);
+    EL_FX=elClampFx(EL_FX,w,availW);
+    const top=fillH?topPad:((availH>h)?Math.round((availH-h)/2):0);
+    sv.style.position="absolute";sv.style.margin="0";sv.style.width=w+"px";sv.style.height=h+"px";sv.style.left=EL_FX+"px";sv.style.top=top+"px"}
   // t366u: landscape drawing when the screen is wider than tall
   let EL_LAY="v";function elLay(){return innerWidth>innerHeight*1.15&&innerWidth>=640?"h":"v"}
   window.addEventListener("resize",()=>{if(!document.querySelector("#tech-panel.tp-full [data-el-vp]"))return;if(elLay()!==EL_LAY){EL_V={s:1,x:0,y:0};render()}else elFit()});
