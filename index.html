@@ -4214,8 +4214,25 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
   const firstNm=s=>String(s||"").trim().split(/\s+/)[0]||"";
   const tidyTxt=s=>String(s||"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
   const dayDelta=iso=>{if(!iso||!D||!D.t)return null;const a=Date.parse(iso+"T12:00:00"),n=Date.parse(D.t+"T12:00:00");return(isFinite(a)&&isFinite(n))?Math.round((a-n)/864e5):null};
-  const arrPhrase=t=>{const m=metaOf(t),dep=typeof depOf==="function"?depOf(codeOf(t)):((D.X&&D.X[codeOf(t)])||null);
+  const stayDates=t=>{
+    const name=firstNm(t.guest_name).toLowerCase(),listing=t.listing||"",today=D&&D.t;
+    const rows=(D.R||[]).filter(r=>r&&r[1]===listing&&firstNm(r[2]).toLowerCase()===name);
+    const md=s=>{const a=String(t.start_date||"").slice(5,10),b=String(s||"").slice(5,10);return!!a&&a===b;};
+    const cur=today?rows.filter(r=>r[3]<=today&&today<r[4]):[];
+    const up=today?rows.filter(r=>r[3]>=today).sort((a,b)=>String(a[3]).localeCompare(String(b[3]))):[];
+    const curHit=cur.find(r=>md(r[3]))||(cur.length===1?cur[0]:cur[0]);
+    if(curHit)return {start:curHit[3],end:curHit[4]};
+    const upMd=up.filter(r=>md(r[3]));
+    if(upMd[0])return {start:upMd[0][3],end:upMd[0][4]};
+    if(up.length===1)return {start:up[0][3],end:up[0][4]};
     const toS=dayDelta(t.start_date),toE=dayDelta(t.end_date);
+    if(toS!=null&&(toS>=0||(toE!=null&&toE>0)))return {start:t.start_date,end:t.end_date};
+    if(!up.length&&rows.length===1){const r=rows[0];return {start:r[3],end:r[4]};}
+    return null;};
+  const arrPhrase=t=>{const m=metaOf(t),d=stayDates(t),dep=typeof depOf==="function"?depOf(codeOf(t)):((D.X&&D.X[codeOf(t)])||null);
+    // t465u: nearest current/upcoming calendar stay; do not say 'left' from unmatched past thread dates (wrong year)
+    if(!d){return (m.lf||(dep&&dep[1]))?T("ms_arr_left"):"";}
+    const toS=dayDelta(d.start),toE=dayDelta(d.end);
     const left=!!m.lf||(dep&&dep[1])||(toE!=null&&toE<0);
     if(left)return T("ms_arr_left");
     if(toS==null)return "";
