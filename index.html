@@ -245,7 +245,8 @@ body.wp-open #park-btn,body.wp-open #park-count,body.wp-open #tech-btn,body.wp-o
 .ms-row{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;box-sizing:border-box;text-align:left;padding:8px 10px;border-radius:10px;border:2px solid;font:600 13px/1.3 system-ui,sans-serif;cursor:pointer}
 .ms-row b{font-size:15px;font-weight:800}.ms-row .mr-top{display:flex;align-items:flex-start;gap:8px;width:100%}.ms-row .mr-top>span:first-child{flex:1;min-width:0}.ms-row .mr-w{margin-left:auto;font-size:11.5px;font-weight:700;white-space:nowrap;opacity:.9}.ms-prev{display:flex;flex-direction:column;gap:3px;width:100%;margin:2px 0 0;font:500 12.5px/1.4 system-ui,sans-serif;opacity:.95;text-align:left;height:auto;max-height:none;overflow:visible}.ms-prev i{display:block;font-style:normal;white-space:pre-wrap;overflow:visible;word-break:break-word;max-height:none;-webkit-line-clamp:unset}.ms-row.c-red .ms-prev{opacity:1}.ms-unconf{font-weight:800}.ms-row.c-red .ms-unconf{font-weight:800;opacity:1}.ms-row{height:auto;max-height:none;overflow:visible}
 .ms-row .mr-d{display:block;font-size:11.5px;font-weight:600;opacity:.85}
-.ms-row.c-red{background:#DC2626;border-color:#B91C1C;color:#fff}
+.ms-row.c-red{background:#F8D7D7;border-color:#B33A3A;color:#7A1F1F}
+@media (prefers-color-scheme:dark){.ms-row.c-red{background:#5A2A2A;border-color:#C25555;color:#F8D7D7}}
 .ms-row.c-green{background:#DCFCE7;border-color:#16A34A;color:#14532D}
 .ms-row.c-yellow{background:#FEF08A;border-color:#CA8A04;color:#422006}
 .ms-row.c-blue{background:#DBEAFE;border-color:#2563EB;color:#1E3A8A}
@@ -4084,7 +4085,7 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
 // with the PIN, never stored in data.js. A tap only QUEUES the picked reply (after an explicit confirm); the box's sending
 // step delivers it. Nothing is sent automatically.
 (function(){if(!SB_ON)return;let C=null,ITEMS=[],OPEN=false,CF=null,SEL=null,QUIET=false,ARCHVIEW=false;const MINE={},SMSO={},CMO={},CMT={},POL={};
-  const CLS_ORD={red:0,black:1,blue:2,yellow:3,green:4,gs:5},CLS_BG={red:"#DC2626",black:"#111827",blue:"#3B82F6",yellow:"#FACC15",green:"#22C55E"};
+  const CLS_ORD={red:0,black:1,blue:2,yellow:3,green:4,gs:5},CLS_BG={red:"#E7A9A9",black:"#111827",blue:"#3B82F6",yellow:"#FACC15",green:"#22C55E"};
   // t251u: archive list is per-device (localStorage). The hidden/done status syncs via queue_msg_action('done').
   // Unarchive uses queue_msg_action('wait') so the thread returns to everyone's inbox. No new SQL.
   const ARCH_KEY="cal.msgArchived";
@@ -4300,10 +4301,48 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
   const draftBodyTr=d=>{const tr=d.body_tr&&d.body_tr[LANG];return (tr&&tr!==d.body)?tr:"";};
   async function copyTxt(txt,btn){let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(_){try{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(_){}}
     if(btn&&ok){const o=btn.textContent;btn.textContent="✓ "+T("sms_copied");setTimeout(()=>{btn.textContent=o},1800)}}
-  const clsOf=t=>{const m=(t.drafts||[]).find(d=>d&&d.key==="_meta")||{};if(m.gs)return "gs";if(unconfNeed(t)||t.kind==="unconf")return "red";let c=CLS_ORD[m.cls]!=null?m.cls:t.kind!=="message"?"blue":t.status==="waiting_guest"?"yellow":t.status==="waiting"||t.status==="done"?"green":"red";
-    // t246u: a red thread turns yellow once the host has replied after that guest message — never auto-green
-    if(c==="red"&&t.kind==="message"){const role=m.last_by_role||"";const ma=latestAction(t.id),mine=ma&&ma[1];const sent=mine&&/^(pending|sent|done)$/.test(actionState(mine)||"");if(sent||(!m.nr&&(role==="host"||role==="cohost")))c="yellow"}
+  // t469u: a red item (thread, zero-communication guest, arrival warning) turns GREEN once addressed and sinks to the bottom.
+  // Addressed = host/co-host wrote after the guest's latest message, or it was archived / marked done in the app
+  // (shared via the thread status + action labels), or the arrival-warning checklist is complete.
+  // A newer guest message makes the host-after-guest test false again → red, back up.
+  const rmIsUs=x=>{const r=String(x&&x.r||"");return r==="h"||r==="host"||r==="cohost"||r==="co-host"};
+  const hostAfterGuest=t=>{
+    const m=metaOf(t),rm=Array.isArray(m.rm)?m.rm.filter(Boolean):[];
+    if(rm.length){let lg=-1,lh=-1;rm.forEach((x,i)=>{if(rmIsUs(x))lh=i;else lg=i});return lh>=0&&lh>lg}
+    const role=m.last_by_role||"";return role==="host"||role==="cohost";
+  };
+  const manualAddressed=t=>{
+    if(!t)return false;
+    if(/^(done|ignored)$/.test(t.status||""))return true;
+    if(t.id&&archList().some(a=>a&&a.id===t.id))return true;
+    const ma=t.id?latestAction(t.id):null,mine=ma&&ma[1];
+    return !!(mine&&/^(done|ignore)$/.test(mine.a||"")&&mine.s!=="cancelled");
+  };
+  const sentReply=t=>{const ma=t&&t.id?latestAction(t.id):null,mine=ma&&ma[1];
+    return !!(mine&&/^send_/.test(mine.a||"")&&/^(pending|sent|done)$/.test(mine.s||""))};
+  const addressed=t=>!!t&&(manualAddressed(t)||hostAfterGuest(t)||sentReply(t));
+  // Red kinds: arrival warning (unconfirmed rules/website for today/tomorrow), zero-communication red guest (gs / resp red), red thread.
+  const warnItem=t=>!!t&&(t.kind==="unconf"||unconfNeed(t));
+  const zeroRed=t=>{const m=metaOf(t||{});return !!(m.resp==="red"||m.nr)};
+  const baseCls=t=>{const m=metaOf(t);
+    if(m.gs)return m.resp==="red"?"red":"gs";
+    return CLS_ORD[m.cls]!=null?m.cls:t.kind!=="message"?"blue":t.status==="waiting_guest"?"yellow":t.status==="waiting"||t.status==="done"?"green":"red"};
+  const isRedKind=t=>{if(!t)return false;if(warnItem(t)||zeroRed(t))return true;return baseCls(t)==="red"};
+  // Arrival warning whose checklist is now complete (thread still in the today/tomorrow window).
+  const warnComplete=t=>!!t&&t.kind!=="unconf"&&unconfSoon(t)&&!unconfNeed(t)&&!!(metaOf(t).gk||metaOf(t).cf||metaOf(t).ro||metaOf(t).rl||metaOf(t).tl);
+  // A thread that is red because the guest wrote last and waits for our reply is NOT addressed just because the checklist is complete.
+  const guestWaiting=t=>{const m=metaOf(t);if(m.gs||m.nr)return false;return baseCls(t)==="red"&&!hostAfterGuest(t)};
+  const addressedRed=t=>isRedKind(t)&&(addressed(t)||(warnComplete(t)&&!guestWaiting(t)));
+  const clsOf=t=>{
+    if(addressedRed(t))return "green";
+    if(warnItem(t))return "red";
+    let c=baseCls(t);
+    // t246u: a red thread turns yellow once the host has replied after that guest message (kept for non-red-kind edge cases)
+    if(c==="red"&&t.kind==="message"){const m=metaOf(t),role=m.last_by_role||"";if(!m.nr&&(role==="host"||role==="cohost"))c="yellow"}
     return c};
+  const listOrd=t=>addressedRed(t)?9:(CLS_ORD[clsOf(t)]!=null?CLS_ORD[clsOf(t)]:5);
+  // Archived (done) threads stay in the main list as green items at the bottom instead of disappearing.
+  const archExtra=()=>{const ids=new Set((ITEMS||[]).map(t=>t&&t.id));return archList().filter(t=>t&&t.id&&!ids.has(t.id)).map(t=>t.status?t:{...t,status:"done"}).filter(t=>isRedKind(t))};
   const sh=document.createElement("div");sh.id="msg-sheet";sh.hidden=true;sh.setAttribute("data-msg-sheet","");document.body.appendChild(sh);window.MSG_ZOOM=panelZoom(sh,"msgZoom");
   // t468u: don't rebuild the list on every live poll; keep scroll and the open thread.
   let LAST_MSG_H="", MSG_SCROLL_LIST=0, MSG_SCROLL_SEL=0, MSG_BUSY=0, MSG_PEND=false, MSG_PTMR=0;
@@ -4319,7 +4358,7 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
   const dm=d=>d?String(d).slice(5).split("-").reverse().join("."):"";
   // t294u: the ✉ button takes the colour of the most urgent waiting thread: red, else yellow, else green
   let INB_AT=0,INB_OK=false;
-  const inboxLvl=()=>{if(!INB_OK){const m=D.MC;return m?(m[0]?"red":m[1]?"yellow":"green"):""}if(unconfAll().length)return "red";const L=ITEMS.map(clsOf);return L.includes("red")?"red":L.includes("yellow")?"yellow":"green"};
+  const inboxLvl=()=>{if(!INB_OK){const m=D.MC;return m?(m[0]?"red":m[1]?"yellow":"green"):""}if(unconfAll().some(t=>clsOf(t)==="red"))return "red";const L=[...ITEMS,...archExtra()].map(clsOf);return L.includes("red")?"red":L.includes("yellow")?"yellow":"green"};
   function paint(){const b=document.getElementById("msg-chip");if(!b)return;const n=C?(C.messages||0)+(C.inquiries||0):(D.MC?D.MC[2]:null),u=C?(C.messages_urgent||0)+(C.inquiries_urgent||0):0;
     b.hidden=false;const lv=inboxLvl();b.classList.toggle("urg",lv?lv==="red":u>0);["red","yellow","green"].forEach(k=>b.classList.toggle("lv-"+k,lv===k));b.dataset.msgLvl=lv||"";b.innerHTML='<span class="mi">✉</span>'+(n==null?"":"<span>"+n+"</span>");b.dataset.msgCount=n==null?"":String(n);b.title=T("msg_title");b.setAttribute("aria-label",T("msg_title"))}
   new MutationObserver(()=>{const b=document.getElementById("msg-chip");if(b&&b.hidden)paint()}).observe(document.body,{childList:true,subtree:true});
@@ -4342,12 +4381,14 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     // t218u: first a colour-coded list of the houseboats / houses with threads; a tap opens that thread with its A/B/C options
     const sel=SEL&&(ITEMS.find(i=>i.id===SEL)||archGet(SEL));if(SEL&&!sel)SEL=null;
     if(!SEL&&(ITEMS.length||archList().length||(!ARCHVIEW&&unconfAll().length))){const warn=ARCHVIEW?[]:unconfAll();
-      const nq=new Set([...ITEMS.filter(t=>/^(yellow|red)$/.test(metaOf(t).resp||"")).map(t=>t.id),...warn.map(t=>t.id)]).size,na=archList().length;
+      const AX=ARCHVIEW?[]:archExtra();
+      const quietOf=t=>/^(yellow|red)$/.test(metaOf(t).resp||"")||addressedRed(t);
+      const nq=new Set([...ITEMS.filter(quietOf).map(t=>t.id),...warn.map(t=>t.id),...AX.filter(quietOf).map(t=>t.id)]).size,na=archList().length;
       const L=ARCHVIEW?archList()
-        :QUIET?ITEMS.filter(t=>/^(yellow|red)$/.test(metaOf(t).resp||"")).sort((a,b)=>(RS_ORD[metaOf(a).resp]-RS_ORD[metaOf(b).resp])||String(a.start_date||"").localeCompare(String(b.start_date||"")))
-        :[...ITEMS].sort((a,b)=>(CLS_ORD[clsOf(a)]-CLS_ORD[clsOf(b)])||String(b.last_msg_at||"").localeCompare(String(a.last_msg_at||"")));
+        :QUIET?[...ITEMS,...AX].filter(quietOf)
+        :[...ITEMS,...AX];
       if(!ARCHVIEW){const ids=new Set(L.map(t=>t.id));for(const t of warn){if(!ids.has(t.id)){L.push(t);ids.add(t.id)}}
-        L.sort((a,b)=>(CLS_ORD[clsOf(a)]-CLS_ORD[clsOf(b)])||String(a.start_date||"").localeCompare(String(b.start_date||""))||String(b.last_msg_at||"").localeCompare(String(a.last_msg_at||"")))}
+        L.sort((a,b)=>(listOrd(a)-listOrd(b))||String(a.start_date||"").localeCompare(String(b.start_date||""))||String(b.last_msg_at||"").localeCompare(String(a.last_msg_at||"")))}
       h+=`<div class="ms-flt" data-ms-flt><button type="button" class="${!QUIET&&!ARCHVIEW?"on":""}" data-ms-quiet="0">${esc(T("rs_all"))}</button><button type="button" class="${QUIET&&!ARCHVIEW?"on":""}" data-ms-quiet="1">${esc(T("rs_filter"))} (${nq})</button><button type="button" class="${ARCHVIEW?"on":""}" data-ms-arch="1">${esc(T("ms_arch"))} (${na})</button></div>`;
       if(ARCHVIEW)h+=`<p class="rs-rule">${esc(T("ms_arch_note"))}</p>`;
       else{
@@ -4392,7 +4433,7 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     const ab=e.target.closest&&e.target.closest("a[data-ms-ab]");
     if(ab){const th=ab.closest("[data-ms-thread]"),tid=th&&th.dataset.msThread,t=ITEMS.find(i=>i.id===tid)||archGet(tid);
       if(t&&ITEMS.some(i=>i.id===t.id)){archSave(t);try{const r=await sbRpc("queue_msg_action",{p_pin:pinGet(),p_thread_id:t.id,p_action:"done",p_custom_body:"archive – opened Airbnb, nothing sent",p_by_name:nameGet()||null});
-        if(r&&r.ok){ITEMS=ITEMS.filter(i=>i.id!==t.id);if(SEL===t.id)SEL=null;LIVE.poke("msg");render()}
+        if(r&&r.ok){t.status="done";LIVE.poke("msg");render()}
         else if(r&&(r.error==="pin_invalid"||r.error==="pin_not_set"))pinSet("");
       }catch(_){}}
       return}
@@ -4433,7 +4474,7 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     if(x.dataset.msReact&&t){await copyTxt(x.dataset.msReact,x);CF={id:t.id,act:"done",body:"",react:x.dataset.msReact};return render()}
     if(x.dataset.msAct&&t){const d=(t.drafts||[]).find(d=>d.key===x.dataset.msKey);CF={id:t.id,act:x.dataset.msAct,body:x.dataset.msBody||(d?d.body:"")};return render()}
     if(x.hasAttribute("data-ms-yes")&&CF){const c=CF;CF=null;let r;try{r=await sbRpc("queue_msg_action",{p_pin:pinGet(),p_thread_id:c.id,p_action:c.act,p_custom_body:c.act==="send_custom"?c.body:c.react?("reaction "+c.react+" – added by hand in Airbnb, nothing sent"):null,p_by_name:nameGet()||null})}catch(_){r=null}
-      if(r&&r.ok){MINE[r.id]={t:c.id,s:"pending",a:c.act,by:nameGet()||"",at:new Date().toISOString()};const it=ITEMS.find(i=>i.id===c.id);if(it&&c.act==="done")archSave(it);if(it)it.status=c.act==="done"?"done":c.act==="wait"?"waiting":"queued";if(c.act==="done"){ITEMS=ITEMS.filter(i=>i.id!==c.id);if(SEL===c.id)SEL=null}LIVE.poke("msg");LIVE.pull()}
+      if(r&&r.ok){MINE[r.id]={t:c.id,s:"pending",a:c.act,by:nameGet()||"",at:new Date().toISOString()};const it=ITEMS.find(i=>i.id===c.id);if(it&&c.act==="done")archSave(it);if(it)it.status=c.act==="done"?"done":c.act==="wait"?"waiting":"queued";if(c.act==="done"&&it){it.status="done"}LIVE.poke("msg");LIVE.pull()}
       else if(r&&(r.error==="pin_invalid"||r.error==="pin_not_set"))pinSet("");
       render();const tt=document.getElementById("alert-toast");if(tt&&r&&r.ok){tt.querySelector("span").textContent=c.react?T("rx_done",c.react):c.body?T("msg_queued",(t&&t.guest_name)||""):T("msg_marked");tt.hidden=false;setTimeout(()=>{tt.hidden=true},4000)}}});
   sh.addEventListener("input",e=>{const ta=e.target;if(ta&&ta.matches&&ta.matches("[data-cm-txt]")){const b=ta.closest("[data-ms-cm]");if(b)CMT[b.dataset.msCm]=ta.value}});
