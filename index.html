@@ -991,6 +991,11 @@ function pragueParts(d=new Date()){
   const get=t=>parts.find(p=>p.type===t)?.value||"0";
   return {ymd:`${get("year")}-${get("month")}-${get("day")}`,hour:+get("hour"),minute:+get("minute"),second:+get("second")};
 }
+/** Live calendar "today" in Europe/Prague (not the device/box local date, not only the baked D.t). */
+function todayYmd(){
+  try{const y=pragueParts().ymd;if(/^\d{4}-\d{2}-\d{2}$/.test(y))return y}catch(_){}
+  return (typeof D!=="undefined"&&D&&D.t)||"";
+}
 function pragueDayFraction(d=new Date()){
   const {hour,minute,second}=pragueParts(d);
   return Math.min(0.999,Math.max(0,(hour+minute/60+second/3600)/24));
@@ -1192,10 +1197,11 @@ function bookedPriorLine(code,start,end){
   return "";
 }
 const origin=parse(D.a), end=parse(D.b);
-// Highlight the device's real "today" if it falls in range, else the build day.
-const now=new Date(); let todayIdx=idx(now,origin);
+// Highlight Prague's live "today" if it falls in range, else the build day.
+let todayIdx=idx(parse(todayYmd()||D.t),origin);
 const dayCount=idx(end,origin)+1;
 if(todayIdx<0||todayIdx>=dayCount) todayIdx=idx(parse(D.t),origin);
+window.__PRAGUE_TODAY=todayYmd()||D.t;
 const L=D.L; const hb=L.filter(x=>x[1]===1).length;
 const isHouse=n=>{const r=L.find(x=>x[0]===n);return r?r[1]===0:/^(Vavrinec|Podkozi|Dafni|Lake House)$/i.test(String(n||""));};
 
@@ -2098,7 +2104,7 @@ let UK_TODAY_N=null;
 (function(){
   const CZ_WD=T("wd_uk");
   const UK_COL_W=118;
-  const today=parse(D.t);
+  const today=parse(todayYmd()||D.t);
   const start=parse(D.a);
   const end=parse(D.b);
   const total=idx(end,start)+1;
@@ -2936,7 +2942,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
   const isoAdd=(iso,n)=>{const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
   const inL=n=>L.some(x=>x[0]===n);
   function mc(n){const rs=RBY.get(n)||[],wd=T("wd");let h=`<div class="tp-mc" data-tech-mc="${esc(n)}" role="group" aria-label="${esc(T("mc_aria",n))}">`;
-    for(let o=-1;o<=2;o++){const iso=isoAdd(D.t,o),dd=new Date(iso+"T12:00:00Z");
+    for(let o=-1;o<=2;o++){const iso=isoAdd(todayYmd()||D.t,o),dd=new Date(iso+"T12:00:00Z");
       const lab=o===-1?T("mc_yday"):o===0?T("mc_today"):o===1?T("mc_tmr"):wd[dd.getUTCDay()];
       const out=rs.find(r=>r[4]===iso),stay=rs.find(r=>r[3]<=iso&&iso<r[4]);
       let c=`<div class="mc-d${o===0?" today":""}" data-mc-day="${iso}"><div class="mc-h">${esc(lab)}<small>${dd.getUTCDate()}.${dd.getUTCMonth()+1}.</small></div>`;
@@ -3147,9 +3153,7 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     return T("elx_m_8j", p.lab);
   }
   function elMeterToday() {
-    const d = new Date();
-    const z = (n) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+    return todayYmd()||D.t||"";
   }
   function elMeterFmtD(d) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
@@ -4068,7 +4072,7 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
   const pill=document.createElement("button");pill.type="button";pill.id="data-new";pill.hidden=true;pill.textContent=T("new_data");pill.addEventListener("click",()=>location.reload());document.body.appendChild(pill);
   const busy=()=>{const ae=document.activeElement;return (ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))||[...document.querySelectorAll("#alert-act,#tech-pin,#msg-sheet")].some(x=>!x.hidden)};
   const fmt=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-  async function check(){let t;try{const r=await fetch("data.js?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return;t=await r.text()}catch(_){return}
+  async function check(){const py=todayYmd();if(py&&window.__PRAGUE_TODAY&&py!==window.__PRAGUE_TODAY){location.reload();return}let t;try{const r=await fetch("data.js?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return;t=await r.text()}catch(_){return}
     chk=new Date();const m=t.match(/"u":"([^"]*)"/),nu=m?m[1]:"";const ml=document.querySelector(".meta-l");if(ml){ml.dataset.checked=fmt(chk);ml.title=(ml.title||"").replace(/ · (ověřeno|перевірено|checked) \d\d:\d\d$/,"")+" · "+T("checked")+" "+fmt(chk)}
     window.__DATA_LATEST=nu;if(!nu||nu===cur)return;pend=true;
     if(document.hidden||(Date.now()-last>20000&&!busy()))location.reload();else pill.hidden=false}
@@ -4133,9 +4137,10 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
   // Returns the missing ones for a houseboat stay arriving today/tomorrow (or already in house). Messages count too.
   const gMiss=t=>{
     const m=metaOf(t);
-    if((t.kind||"message")!=="message"||m.hs||isHouse(t.listing)||!t.start_date||!D.t)return [];
-    const a=Date.parse(t.start_date+"T12:00:00"),n=Date.parse(D.t+"T12:00:00"),e=Date.parse((t.end_date||t.start_date)+"T12:00:00");
-    if(!isFinite(a)||!isFinite(n)||Math.round((a-n)/864e5)>1||(isFinite(e)&&e<n))return [];
+    if((t.kind||"message")!=="message"||m.hs||isHouse(t.listing)||!t.start_date||!todayYmd())return [];
+    const a=Date.parse(t.start_date+"T12:00:00"),n=Date.parse(todayYmd()+"T12:00:00"),e=Date.parse((t.end_date||t.start_date)+"T12:00:00");
+    const days=Math.round((a-n)/864e5);
+    if(!isFinite(a)||!isFinite(n)||days<0||days>1||(isFinite(e)&&e<n))return [];
     const gk=m.gk||{};
     const ok={1:!!gk[1]||!!m.cf,2:!!gk[2]||!!m.ro,3:!!gk[3]||!!m.rl,4:!!gk[4]||!!m.tl};
     return ["1","2","3","4"].filter(k=>!ok[k]);
@@ -4151,11 +4156,11 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     const read=!!m.ro;
     const na=!!(tr&&tr!=="car")||!!m.pl_na;
     let far=!!m.far;
-    if(!far&&t.start_date&&D.t){const a=Date.parse(t.start_date+"T12:00:00"),n=Date.parse(D.t+"T12:00:00");if(isFinite(a)&&isFinite(n))far=Math.round((a-n)/864e5)>5}
+    if(!far&&t.start_date&&D.t){const a=Date.parse(t.start_date+"T12:00:00"),n=Date.parse(todayYmd()+"T12:00:00");if(isFinite(a)&&isFinite(n))far=Math.round((a-n)/864e5)>5}
     const ico={car:"🚗",bus:"🚌",train:"🚆",plane:"✈️",taxi:"🚕"};
     const rules=!!m.rl,toilet=!!m.tl;
     let soonArr=false;
-    if(t.start_date&&D.t){const a=Date.parse(t.start_date+"T12:00:00"),n=Date.parse(D.t+"T12:00:00");if(isFinite(a)&&isFinite(n))soonArr=Math.round((a-n)/864e5)<=2}
+    if(t.start_date&&D.t){const a=Date.parse(t.start_date+"T12:00:00"),n=Date.parse(todayYmd()+"T12:00:00");if(isFinite(a)&&isFinite(n))soonArr=Math.round((a-n)/864e5)<=2}
     const gm=gMiss(t);
     const row=(ok,isNa,key,lab,extra,cls)=>{
       const due=(cls==="toilet"&&!ok&&!isNa&&soonArr)||(!ok&&/^g[1-4]$/.test(key)&&gm.includes(key.slice(1)));
@@ -4213,7 +4218,7 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
   // t462u: last 4 messages on red list buttons, last 2 on the others; long host notes → 'our message regarding …'
   const firstNm=s=>String(s||"").trim().split(/\s+/)[0]||"";
   const tidyTxt=s=>String(s||"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
-  const dayDelta=iso=>{if(!iso||!D||!D.t)return null;const a=Date.parse(iso+"T12:00:00"),n=Date.parse(D.t+"T12:00:00");return(isFinite(a)&&isFinite(n))?Math.round((a-n)/864e5):null};
+  const dayDelta=iso=>{if(!iso||!D||!D.t)return null;const a=Date.parse(iso+"T12:00:00"),n=Date.parse(todayYmd()+"T12:00:00");return(isFinite(a)&&isFinite(n))?Math.round((a-n)/864e5):null};
   const stayDates=t=>{
     const name=firstNm(t.guest_name).toLowerCase(),listing=t.listing||"",today=D&&D.t;
     const rows=(D.R||[]).filter(r=>r&&r[1]===listing&&firstNm(r[2]).toLowerCase()===name);
