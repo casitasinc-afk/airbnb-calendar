@@ -890,6 +890,22 @@ body.st-open{overflow:hidden}
 .st-pf p{margin:0;font-size:13px;color:#6B7280}.st-pf input{font-size:20px;letter-spacing:4px;padding:8px;border:1px solid #D1D5DB;border-radius:8px;text-align:center}
 .st-pe{color:#B91C1C;font-size:12px;min-height:14px}.st-pb{display:flex;justify-content:flex-end;gap:8px}.st-pb button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid #D1D5DB;background:#fff;cursor:pointer}.st-pb button[type=submit]{background:#111827;color:#fff;border-color:#111827}
 @media (max-width:520px){.st-v{font-size:17px}.st-cards{grid-template-columns:repeat(2,1fr)}.st-plr{grid-template-columns:minmax(80px,110px) 1fr 58px 34px}}
+/* t492u Stats: tabs + Costs + Financial statements */
+.st-tabs{display:flex;gap:4px;padding:8px 0 2px;border-bottom:1px solid #E5E7EB;position:sticky;top:53px;background:#fff;z-index:2}
+.st-tabs button{border:0;background:none;font:inherit;font-size:14px;padding:6px 12px;border-bottom:2px solid transparent;color:#4B5563;cursor:pointer}
+.st-tabs button[aria-selected="true"]{border-bottom-color:#111827;color:#111827;font-weight:600}
+#st-panel select{font:inherit;font-size:13px;padding:3px 4px;border:1px solid #D1D5DB;border-radius:6px;background:#fff}
+.fx-cov{font-size:12.5px;color:#374151;display:flex;flex-direction:column;gap:3px}.fx-ent{color:#6B7280}.fx-warn{color:#B45309}
+.fx-dr{border:0;background:none;font:inherit;color:#1D4ED8;cursor:pointer;padding:0;text-align:left}
+.fx-cat tr.fx-on td{background:#EFF6FF}.fx-ex td{color:#6B7280;font-style:italic}
+.fx-top{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 16px;font-size:13px}
+.fx-top1{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 16px;font-size:13px;margin-bottom:8px}
+.fx-tp{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}.fx-tp span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#374151}
+.fx-nt{text-align:left!important;color:#6B7280;max-width:260px;overflow:hidden;text-overflow:ellipsis}.fx-pl td.fx-pl,.st-t td.fx-pl{text-align:left;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.fx-pl tr.fx-b td{font-weight:600}.fx-pl tr.fx-sub td:first-child{padding-left:16px;color:#4B5563}.fx-memo{color:#6B7280;font-size:12px;text-align:left!important;padding-top:10px!important}
+.fx-pl sup{font-size:9px;color:#9CA3AF;margin-left:1px}.fx-miss{color:#9CA3AF;font-style:italic}
+.fx-docs{margin:4px 0 0 18px;padding:0;font-size:13px;color:#374151}
+@media (max-width:520px){.st-tabs{top:51px}.st-tabs button{padding:6px 9px;font-size:13px}.fx-nt{display:none}.st-t{font-size:12px}.st-t th,.st-t td{padding:4px 5px}}
 </style>
 </head>
 <body>
@@ -4787,7 +4803,7 @@ function parkDraft(code,force){
   const fp=v=>v==null||!isFinite(v)?"–":v.toLocaleString(loc(),{maximumFractionDigits:1})+" %";
   const dLab=n=>{const d=new Date(n*DAY);return d.toLocaleDateString(loc(),{timeZone:"UTC",day:"numeric",month:"numeric"})};
   const mLab=(y,m,short)=>new Date(Date.UTC(y,m,1)).toLocaleDateString(loc(),{timeZone:"UTC",month:"short",year:short?undefined:"numeric"});
-  let FD=null,OWN={},G=null,SEL=null,FIL="all",MODE="tonight",FROM="",TO="",MSG="",LOADING=false;
+  let FD=null,OWN={},G=null,SEL=null,FIL="all",MODE="tonight",FROM="",TO="",MSG="",LOADING=false;let TAB="inc";
   const panel=document.createElement("div");panel.id="st-panel";panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");document.body.appendChild(panel);
   const isMine=li=>{const n=FD.L[li];return n in OWN?!!OWN[n]:(FD.mineDefault||[]).includes(n)};
   function prep(){const R=FD.R,nL=FD.L.length,E=dn(FD.epoch||"2019-01-01");let mn=1e9,mx=-1e9;
@@ -4833,6 +4849,8 @@ function parkDraft(code,force){
     if(!FD){panel.innerHTML='<div class="st-wrap"><div class="st-bar"><b>'+esc(T("st_btn"))+'</b><button type="button" class="st-x" data-st-x aria-label="'+esc(T("st_close"))+'">✕</button></div><p class="st-msg">'+esc(LOADING?T("st_loading"):MSG)+'</p></div>';return}
     const ls=eff(),[a,b]=range(),t=G.today;
     let h='<div class="st-wrap"><div class="st-bar"><b>'+esc(T("st_btn"))+'</b><span class="st-upd">'+esc(T("st_updated",FD.gen?new Date(FD.gen).toLocaleString(loc(),{timeZone:"Europe/Prague",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):""))+'</span><button type="button" class="st-x" data-st-x aria-label="'+esc(T("st_close"))+'">✕</button></div>';
+    h+='<div class="st-tabs" role="tablist">'+[["inc","fx_tab_inc"],["cost","fx_tab_cost"],["st","fx_tab_st"]].map(([k,l])=>'<button type="button" role="tab" data-st-tab="'+k+'" aria-selected="'+(TAB===k)+'">'+esc(T(l))+'</button>').join("")+'</div>';
+    if(TAB!=="inc"&&window.FinX){panel.innerHTML=h+FinX.html(TAB)+'</div>';return}
     // filters
     h+='<div class="st-sec st-filt"><div class="st-row"><span class="st-seg" role="group">'+[["all","st_f_all"],["mine","st_f_mine"],["com","st_f_com"]].map(([k,l])=>'<button type="button" data-st-fil="'+k+'" aria-pressed="'+(FIL===k)+'">'+esc(T(l))+'</button>').join("")+'</span><button type="button" class="st-lnk" data-st-all>'+esc(T("st_all"))+'</button><button type="button" class="st-lnk" data-st-none>'+esc(T("st_none"))+'</button></div>';
     h+='<div class="st-ls">'+FD.L.map((n,i)=>{const m=isMine(i),dim=FIL!=="all"&&(FIL==="mine")!==m;return '<div class="st-li'+(dim?' st-dim':'')+'"><label><input type="checkbox" data-st-l="'+i+'"'+(SEL.has(i)?" checked":"")+'> '+esc(n)+'</label><button type="button" class="st-own '+(m?"st-own-m":"st-own-c")+'" data-st-own="'+i+'">'+esc(T(m?"st_f_mine":"st_f_com"))+'</button></div>'}).join("")+'</div><div class="st-hint">'+esc(T("st_own_hint"))+(MSG?' <b class="st-err">'+esc(MSG)+'</b>':'')+'</div></div>';
@@ -4879,6 +4897,7 @@ function parkDraft(code,force){
     h+='<div class="st-sec"><h3>'+esc(T("st_yoy"))+' · '+esc(T("st_occ"))+'</h3>'+chart(yocc,ml,{maxLab:12,h:140}).replace(/>([0-9][0-9 ,.\u00a0]*)<\/text>/g,(m0,v)=>m0)+'</div>';
     h+='<div class="st-sec st-foot">'+esc(T("st_src",String(FD.eur||"")))+'<br>'+esc(T("st_rules"))+'</div></div>';
     panel.innerHTML=h}
+  window.__st={fd:()=>FD,agg:(l,a,b)=>agg(l,a,b),chart:(s,l,o)=>chart(s,l,o),pin:()=>pinG(),rer:()=>render()}; // t492u hooks for Costs/Statements tabs
   // ---------- PIN + load ----------
   function askFinPin(err){return new Promise(res=>{let w=document.getElementById("st-pin");if(!w){w=document.createElement("div");w.id="st-pin";document.body.appendChild(w)}
     w.innerHTML='<form class="st-pf" role="dialog" aria-modal="true" aria-label="'+esc(T("st_pin_t"))+'"><b>'+esc(T("st_pin_t"))+'</b><p>'+esc(T("st_pin_sub"))+'</p><input type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]*" maxlength="12" data-st-pin><div class="st-pe">'+(err?esc(err):"")+'</div><div class="st-pb"><button type="button" data-st-pno>'+esc(T("st_cancel"))+'</button><button type="submit">'+esc(T("st_ok"))+'</button></div></form>';
@@ -4898,6 +4917,7 @@ function parkDraft(code,force){
     if(!panel.hidden){close_();return}if(FD&&pinG()){open_();return}if(await load())open_()},true);
   panel.addEventListener("click",async e=>{const x=e.target.closest("button,input");if(!x)return;
     if(x.hasAttribute("data-st-x"))return close_();
+    if(x.dataset.stTab){TAB=x.dataset.stTab;if(TAB!=="inc"&&window.FinX)FinX.ensure();panel.scrollTop=0;return render()}
     if(x.dataset.stFil){FIL=x.dataset.stFil;return render()}
     if(x.hasAttribute("data-st-all")){SEL=new Set(FD.L.map((_,i)=>i));return render()}
     if(x.hasAttribute("data-st-none")){SEL=new Set();return render()}
@@ -4913,6 +4933,155 @@ function parkDraft(code,force){
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)close_()});
   window.statsOpen=async()=>{if(await load())open_()};
 })();
+// t492u Stats → Costs + Financial statements tabs. Figures/payees come ONLY from Supabase get_fin_costs(p_pin) (same Stats PIN).
+// Nothing financial is in data.js / index.html. Uses window.__st (hooks exported by the t486 panel).
+(function(){
+  Object.assign(I18N,{"fx_tab_inc": {"cz": "Příjmy", "ukr": "Доходи", "gb": "Income"}, "fx_tab_cost": {"cz": "Náklady", "ukr": "Витрати", "gb": "Costs"}, "fx_tab_st": {"cz": "Výkazy", "ukr": "Звіти", "gb": "Statements"}, "fx_none": {"cz": "Náklady zatím nejsou na serveru.", "ukr": "Витрат на сервері поки немає.", "gb": "Costs are not on the server yet."}, "fx_cas": {"cz": "Casitas", "ukr": "Casitas", "gb": "Casitas"}, "fx_am": {"cz": "Alejandro", "ukr": "Alejandro", "gb": "Alejandro"}, "fx_both": {"cz": "Obojí", "ukr": "Разом", "gb": "Both"}, "fx_split": {"cz": "Rozdělit", "ukr": "Окремо", "gb": "Split"}, "fx_locked": {"cz": "chybí/nečitelné: {0}", "ukr": "бракує/нечитабельно: {0}", "gb": "missing/unreadable: {0}"}, "fx_cov_note": {"cz": "Počítají se jen měsíce, za které je výpis. „Obojí“ jen měsíce, kde jsou výpisy Casitas i ČSOB. Air Bank jen doplňuje osobní účet.", "ukr": "Рахуються лише місяці з випискою. «Разом» — лише місяці з виписками Casitas і ČSOB. Air Bank лише доповнює особистий рахунок.", "gb": "Only months with a statement count. “Both” uses only months with both Casitas and ČSOB statements. Air Bank only adds to the personal side."}, "fx_p_y": {"cz": "Rok {0}", "ukr": "Рік {0}", "gb": "Year {0}"}, "fx_p_all": {"cz": "Vše", "ukr": "Усе", "gb": "All"}, "fx_gap": {"cz": "Chybějící data = „–“, nikdy 0.", "ukr": "Відсутні дані = «–», ніколи 0.", "gb": "Missing data = “–”, never 0."}, "fx_cov": {"cz": "Pokrytí výpisy", "ukr": "Покриття виписками", "gb": "Statement coverage"}, "fx_total": {"cz": "Náklady celkem", "ukr": "Витрати разом", "gb": "Total costs"}, "fx_months": {"cz": "{0} z {1} měs. s výpisem", "ukr": "{0} з {1} міс. з випискою", "gb": "{0} of {1} months with statements"}, "fx_excl": {"cz": "mimo náklady", "ukr": "не входить у витрати", "gb": "not in costs"}, "fx_bycat": {"cz": "Náklady podle kategorií", "ukr": "Витрати за категоріями", "gb": "Costs by category"}, "fx_cat": {"cz": "Kategorie", "ukr": "Категорія", "gb": "Category"}, "fx_amount": {"cz": "Částka", "ukr": "Сума", "gb": "Amount"}, "fx_tap_cat": {"cz": "Klepnutím na kategorii zobrazíte platby a hlavní příjemce.", "ukr": "Натисніть категорію, щоб побачити платежі та головних отримувачів.", "gb": "Tap a category to see its payments and top payees."}, "fx_trend": {"cz": "Náklady po měsících", "ukr": "Витрати по місяцях", "gb": "Monthly costs"}, "fx_yoy": {"cz": "Meziroční srovnání nákladů", "ukr": "Порівняння витрат за роками", "gb": "Costs year over year"}, "fx_top": {"cz": "Hlavní příjemci podle kategorií", "ukr": "Головні отримувачі за категоріями", "gb": "Top payees per category"}, "fx_foot": {"cz": "Zdroj: bankovní výpisy (ČS Casitas, ČSOB, Air Bank) a e-maily ACTA M. Kategorie jsou odhad podle protiúčtu a popisu. Výběry z bankomatu = hotovost pro řemeslníky/materiál. Platby majitelům lodí a převody mezi vlastními účty nejsou náklady.", "ukr": "Джерело: банківські виписки (ČS Casitas, ČSOB, Air Bank) і листи ACTA M. Категорії — оцінка за рахунком і описом. Зняття з банкомата = готівка для майстрів/матеріалів. Виплати власникам човнів і перекази між власними рахунками не є витратами.", "gb": "Source: bank statements (ČS Casitas, ČSOB, Air Bank) and ACTA M emails. Categories are estimated from the counter-account and description. ATM withdrawals = cash for workers/materials. Owner payouts and transfers between own accounts are not costs."}, "fx_ntx": {"cz": "{0} plateb", "ukr": "{0} платежів", "gb": "{0} payments"}, "fx_acc": {"cz": "Účet", "ukr": "Рахунок", "gb": "Account"}, "fx_payee": {"cz": "Příjemce", "ukr": "Отримувач", "gb": "Payee"}, "fx_note": {"cz": "Popis", "ukr": "Опис", "gb": "Note"}, "fx_more": {"cz": "Zobrazeno posledních 400.", "ukr": "Показано останні 400.", "gb": "Showing the latest 400."}, "fx_tax_h": {"cz": "Daně podle ACTA M", "ukr": "Податки за ACTA M", "gb": "Taxes per ACTA M"}, "fx_tax_note": {"cz": "Vyměřené DPH z e-mailů účetní (k platbě), ne skutečné platby – ty jsou v kategorii Daně.", "ukr": "Нараховане ПДВ з листів бухгалтерки (до сплати), не фактичні платежі — вони в категорії Податки.", "gb": "VAT assessed in the accountant's emails (to pay), not actual payments – those are in the Taxes category."}, "fx_dph_cas": {"cz": "DPH Casitas", "ukr": "ПДВ Casitas", "gb": "VAT Casitas"}, "fx_dph_am": {"cz": "DPH Alejandro", "ukr": "ПДВ Alejandro", "gb": "VAT Alejandro"}, "fx_refund": {"cz": "nadměrný odpočet", "ukr": "надмірне відрахування", "gb": "refund (no payment)"}, "fx_tax_y": {"cz": "Roční daně a pojištění", "ukr": "Річні податки й страхування", "gb": "Annual taxes and insurance"}, "fx_year": {"cz": "Rok", "ukr": "Рік", "gb": "Year"}, "fx_ent": {"cz": "Kdo", "ukr": "Хто", "gb": "Entity"}, "fx_kind": {"cz": "Druh", "ukr": "Вид", "gb": "Type"}, "fx_docs": {"cz": "Dokumenty od ACTA M", "ukr": "Документи від ACTA M", "gb": "Documents from ACTA M"}, "fx_g_y": {"cz": "Roky", "ukr": "Роки", "gb": "Years"}, "fx_g_m": {"cz": "Měsíce", "ukr": "Місяці", "gb": "Months"}, "fx_st_note": {"cz": "Jen měsíce s výpisem; horní index = počet měsíců v roce.", "ukr": "Лише місяці з випискою; верхній індекс = кількість місяців у році.", "gb": "Only months with statements; superscript = months counted in the year."}, "fx_pl": {"cz": "Výsledovka (hotovostně)", "ukr": "Звіт про прибутки (касовий)", "gb": "P&L (cash basis)"}, "fx_pl_inc": {"cz": "Příjmy Airbnb (kalendář)", "ukr": "Доходи Airbnb (календар)", "gb": "Airbnb income (calendar)"}, "fx_pl_bankinc": {"cz": "  pro srovnání: Airbnb na účet", "ukr": "  для порівняння: Airbnb на рахунок", "gb": "  for comparison: Airbnb paid to bank"}, "fx_pl_ops": {"cz": "Provozní náklady", "ukr": "Операційні витрати", "gb": "Operating costs"}, "fx_pl_opres": {"cz": "Provozní výsledek", "ukr": "Операційний результат", "gb": "Operating result"}, "fx_pl_res": {"cz": "Výsledek po daních a úvěrech", "ukr": "Результат після податків і кредитів", "gb": "Result after taxes and loans"}, "fx_memo": {"cz": "Mimo výsledek:", "ukr": "Поза результатом:", "gb": "Not in the result:"}, "fx_pl_hint": {"cz": "Casitas: lodě – u vlastních celá výplata, u komisních jen podíl Casitas. Alejandro: domy. Platby majitelům a vlastní převody jsou mimo. Výsledek = příjmy Airbnb + platby od majitelů − provozní náklady − daně − úvěry.", "ukr": "Casitas: човни — у власних уся виплата, у комісійних лише частка Casitas. Alejandro: будинки. Виплати власникам і власні перекази поза результатом. Результат = доходи Airbnb + платежі власників − операційні витрати − податки − кредити.", "gb": "Casitas: boats – full payout for own boats, only Casitas' share for commission boats. Alejandro: houses. Owner payouts and own transfers are excluded. Result = Airbnb income + owner payments − operating costs − taxes − loans."}, "fx_cf": {"cz": "Cashflow podle účtů", "ukr": "Рух коштів за рахунками", "gb": "Cashflow per account"}, "fx_cf_in": {"cz": "Příjmy", "ukr": "Надходження", "gb": "Inflows"}, "fx_cf_out": {"cz": "Výdaje", "ukr": "Видатки", "gb": "Outflows"}, "fx_cf_xf": {"cz": "z toho vlastní převody", "ukr": "з них власні перекази", "gb": "of which own transfers"}, "fx_cf_net": {"cz": "Netto", "ukr": "Нетто", "gb": "Net"}, "fx_bal": {"cz": "Rozvaha a výkaz zisku (ACTA M)", "ukr": "Баланс і звіт про прибутки (ACTA M)", "gb": "Balance sheet and P&L (ACTA M)"}, "fx_bal_am": {"cz": "Pro fyzickou osobu se rozvaha nevede – jen daňová přiznání (viz Náklady → Daně).", "ukr": "Для фізособи баланс не ведеться — лише податкові декларації.", "gb": "No balance sheet for a private person – only tax returns (see Costs → Taxes)."}, "fx_vzz": {"cz": "Výkaz zisku a ztráty", "ukr": "Звіт про прибутки та збитки", "gb": "Profit and loss"}, "fx_rozv": {"cz": "Rozvaha (31.12.)", "ukr": "Баланс (31.12.)", "gb": "Balance sheet (31 Dec)"}, "fx_missing": {"cz": "chybí", "ukr": "бракує", "gb": "missing"}, "fx_bal_note": {"cz": "Účetní závěrky od ACTA M: rok bez dokumentu = „chybí“.", "ukr": "Звітність від ACTA M: рік без документа = «бракує».", "gb": "Annual accounts from ACTA M: a year without the document = “missing”."}, "fx_b_rev": {"cz": "Tržby", "ukr": "Виручка", "gb": "Revenue"}, "fx_b_cons": {"cz": "Výkonová spotřeba", "ukr": "Матеріали й послуги", "gb": "Materials and services"}, "fx_b_staff": {"cz": "Osobní náklady", "ukr": "Витрати на персонал", "gb": "Staff costs"}, "fx_b_oinc": {"cz": "Ostatní provozní výnosy", "ukr": "Інші операційні доходи", "gb": "Other operating income"}, "fx_b_oexp": {"cz": "Ostatní provozní náklady", "ukr": "Інші операційні витрати", "gb": "Other operating costs"}, "fx_b_ebt": {"cz": "Výsledek před zdaněním", "ukr": "Результат до оподаткування", "gb": "Result before tax"}, "fx_b_tax": {"cz": "Daň z příjmů", "ukr": "Податок на прибуток", "gb": "Income tax"}, "fx_b_net": {"cz": "Výsledek za období", "ukr": "Результат за період", "gb": "Net result"}, "fx_b_assets": {"cz": "Aktiva celkem", "ukr": "Активи разом", "gb": "Total assets"}, "fx_b_fixed": {"cz": "Stálá aktiva", "ukr": "Необоротні активи", "gb": "Fixed assets"}, "fx_b_cur": {"cz": "Oběžná aktiva", "ukr": "Оборотні активи", "gb": "Current assets"}, "fx_b_cash": {"cz": "Peníze", "ukr": "Грошові кошти", "gb": "Cash"}, "fx_b_eq": {"cz": "Vlastní kapitál", "ukr": "Власний капітал", "gb": "Equity"}, "fx_b_liab": {"cz": "Závazky", "ukr": "Зобов'язання", "gb": "Liabilities"}, "fx_b_partner": {"cz": "Závazky ke společníkům", "ukr": "Зобов'язання перед учасниками", "gb": "Owed to shareholders"}, "fx_b_trade": {"cz": "Závazky z obchodních vztahů", "ukr": "Торгові зобов'язання", "gb": "Trade payables"}, "fx_c_staff": {"cz": "Úklid, personál a mzdy", "ukr": "Прибирання, персонал і зарплати", "gb": "Cleaning, staff and wages"}, "fx_c_cash": {"cz": "Hotovost – řemeslníci/materiál", "ukr": "Готівка — майстри/матеріали", "gb": "Cash – workers/materials"}, "fx_c_mat": {"cz": "Materiál a vybavení", "ukr": "Матеріали й обладнання", "gb": "Materials and supplies"}, "fx_c_repair": {"cz": "Opravy, údržba, řemeslníci", "ukr": "Ремонти, обслуговування, підрядники", "gb": "Repairs, maintenance, contractors"}, "fx_c_util": {"cz": "Energie (elektřina, voda, plyn)", "ukr": "Комунальні (електрика, вода, газ)", "gb": "Utilities (electricity, water, gas)"}, "fx_c_port": {"cz": "Přístav, stání, plavba", "ukr": "Порт, стоянка, судноплавство", "gb": "Port, mooring, navigation"}, "fx_c_ins": {"cz": "Pojištění", "ukr": "Страхування", "gb": "Insurance"}, "fx_c_loan": {"cz": "Úvěry a úroky", "ukr": "Кредити й відсотки", "gb": "Loans and interest"}, "fx_c_tax": {"cz": "Daně a pojistné (DPH, daň z příjmů, SP/ZP)", "ukr": "Податки й внески (ПДВ, прибуток, соц./мед.)", "gb": "Taxes and contributions (VAT, income, social/health)"}, "fx_c_acct": {"cz": "Účetnictví, právní, bankovní poplatky", "ukr": "Бухгалтерія, юристи, банківські комісії", "gb": "Accounting, legal, bank fees"}, "fx_c_soft": {"cz": "Platformy, software, telefon", "ukr": "Платформи, ПЗ, зв'язок", "gb": "Platforms, software, telecom"}, "fx_c_travel": {"cz": "Auta, cestování, palivo", "ukr": "Авто, подорожі, пальне", "gb": "Vehicles, travel, fuel"}, "fx_c_asset": {"cz": "Investice (lodě, stavby, auta)", "ukr": "Інвестиції (човни, будівництво, авто)", "gb": "Investments (boats, construction, vehicles)"}, "fx_c_home": {"cz": "Osobní a rodina", "ukr": "Особисте й сім'я", "gb": "Personal and family"}, "fx_c_other": {"cz": "Ostatní / nejasné", "ukr": "Інше / неясне", "gb": "Other / unclear"}, "fx_c_owner": {"cz": "Výplaty majitelům (komisní lodě)", "ukr": "Виплати власникам (комісійні човни)", "gb": "Owner payouts (commission boats)"}, "fx_c_xfer": {"cz": "Převody mezi vlastními účty", "ukr": "Перекази між власними рахунками", "gb": "Transfers between own accounts"}, "fx_pl_rent": {"cz": "Platby od majitelů lodí (stání, správa)", "ukr": "Платежі від власників човнів (стоянка, управління)", "gb": "Payments from boat owners (berth, management)"}, "fx_c_i_loan": {"cz": "Přijaté úvěry a půjčky", "ukr": "Отримані кредити й позики", "gb": "Loans received"}, "fx_c_i_asset": {"cz": "Prodej majetku (lodě)", "ukr": "Продаж майна (човни)", "gb": "Asset sales (boats)"}, "fx_c_i_other": {"cz": "Ostatní příjmy na účet (nezařazené)", "ukr": "Інші надходження (не класифіковані)", "gb": "Other inflows (unclassified)"}});
+  const S=()=>window.__st,DAY=864e5;
+  const loc=()=>LANG==="ukr"?"uk-UA":LANG==="gb"?"en-GB":"cs-CZ";
+  const fk=v=>v==null||!isFinite(v)?"–":(v/1000).toLocaleString(loc(),{minimumFractionDigits:1,maximumFractionDigits:1});
+  const fp=v=>v==null||!isFinite(v)?"–":v.toLocaleString(loc(),{maximumFractionDigits:0})+" %";
+  const mLab=(mi,short)=>new Date(Date.UTC(2020+Math.floor(mi/12),mi%12,1)).toLocaleDateString(loc(),{timeZone:"UTC",month:"short",year:short?"2-digit":"numeric"});
+  const ymOf=mi=>(2020+Math.floor(mi/12))+"-"+String(mi%12+1).padStart(2,"0");
+  const miOf=s=>{const [y,m]=s.split("-").map(Number);return (y-2020)*12+m-1};
+  let CD=null,ERR="",LOAD=false,ENT="both",FROMM=null,TOM=null,DRILL=null,SG="y",SY=null,SENT="cas",OPEN={};
+  let X=null; // prepared
+  const OPS=["staff","cash","mat","repair","util","port","ins","acct","soft","travel","other"];
+  function prep(){const e0=Math.round(Date.UTC(2020,0,1)/DAY);const cats=CD.cats,acc=CD.acc;
+    const rows=CD.T.map(t=>{const d=new Date((e0+t[1])*DAY);const mi=(d.getUTCFullYear()-2020)*12+d.getUTCMonth();return {a:t[0],ent:acc[t[0]][1],d:t[1],mi,amt:t[2],c:cats[t[3]],p:CD.P[t[4]],n:t[5]||""}});
+    const cov={};acc.forEach(([k])=>{cov[k]=new Set((CD.cov[k]||[]).map(miOf))});
+    const all=[...cov.cs,...cov.csob,...cov.air];const lo=Math.min(...all),hi=Math.max(...all);
+    X={rows,cov,lo,hi};const now=new Date();const nm=(now.getUTCFullYear()-2020)*12+now.getUTCMonth();
+    if(TOM==null){TOM=Math.min(hi,nm);FROMM=Math.max(lo,TOM-TOM%12)}if(SY==null)SY=2020+Math.floor(TOM/12)}
+  const covE=(ent,mi)=>ent==="cas"?X.cov.cs.has(mi):ent==="am"?X.cov.csob.has(mi):(X.cov.cs.has(mi)&&X.cov.csob.has(mi));
+  const inEnt=(r,ent)=>ent==="both"||ent==="split"||r.ent===ent;
+  function ensure(){if(CD||LOAD)return;LOAD=true;ERR="";
+    sbRpc("get_fin_costs",{p_pin:S().pin()}).then(r=>{LOAD=false;if(r&&r.ok&&r.data){CD=r.data;prep()}else ERR=r&&r.error==="pin_locked"?T("st_locked"):r&&r.ok?T("fx_none"):T("st_err");S().rer()})
+      .catch(e=>{LOAD=false;ERR=e&&(e.code==="PGRST202"||e.code==="42883")?T("fx_none"):T("st_err");S().rer()})}
+  function sumBy(ent,a,b,f){const o={};for(const r of X.rows){if(r.mi<a||r.mi>b||!inEnt(r,ent))continue;if(ent!=="both"&&ent!=="split"&&!covE(ent,r.mi))continue;if((ent==="both")&&!covE("both",r.mi))continue;const k=f(r);if(k==null)continue;o[k]=(o[k]||0)+r.amt}return o}
+  const seg=(attr,cur,opts)=>'<span class="st-seg">'+opts.map(([k,l])=>'<button type="button" '+attr+'="'+k+'" aria-pressed="'+(cur===k)+'">'+esc(T(l))+'</button>').join("")+'</span>';
+  function ranges(set){const a=[...set].sort((x,y)=>x-y);const out=[];let s=null,p=null;for(const m of a){if(s==null){s=p=m;continue}if(m===p+1){p=m;continue}out.push([s,p]);s=p=m}if(s!=null)out.push([s,p]);return out.map(([s,e])=>s===e?mLab(s):mLab(s)+" – "+mLab(e)).join(", ")}
+  function coverage(){return '<div class="fx-cov">'+CD.acc.map(([k,e,l])=>'<div><b>'+esc(l)+'</b> <span class="fx-ent">'+esc(T(e==="cas"?"fx_cas":"fx_am"))+'</span>: '+esc(X.cov[k].size?ranges(X.cov[k]):"–")+((CD.covBad||{})[k]&&CD.covBad[k].length?' <span class="fx-warn">· '+esc(T("fx_locked",CD.covBad[k].join(", ")))+'</span>':'')+'</div>').join("")+'<div class="st-hint">'+esc(T("fx_cov_note"))+'</div></div>'}
+  function period(){const opt=[];for(let m=X.lo;m<=X.hi;m++)opt.push(m);const sel=(attr,v)=>'<select '+attr+'>'+opt.map(m=>'<option value="'+m+'"'+(m===v?" selected":"")+'>'+esc(mLab(m))+'</option>').join("")+'</select>';
+    const Y=2020+Math.floor(X.hi/12);
+    return '<div class="st-row">'+'<label class="st-dt">'+esc(T("st_from"))+' '+sel("data-fx-from",FROMM)+'</label><label class="st-dt">'+esc(T("st_to"))+' '+sel("data-fx-to",TOM)+'</label>'+
+      '<button type="button" class="st-lnk" data-fx-pre="y">'+esc(T("fx_p_y",String(Y)))+'</button><button type="button" class="st-lnk" data-fx-pre="ly">'+esc(T("fx_p_y",String(Y-1)))+'</button><button type="button" class="st-lnk" data-fx-pre="12">'+esc(T("st_p_12"))+'</button><button type="button" class="st-lnk" data-fx-pre="all">'+esc(T("fx_p_all"))+'</button></div>'}
+  const cl=c=>T("fx_c_"+c);
+  // ---------------- COSTS ----------------
+  function costs(){const a=FROMM,b=TOM,ents=ENT==="split"?["cas","am"]:[ENT];
+    let h='<div class="st-sec"><div class="st-row">'+seg("data-fx-ent",ENT,[["cas","fx_cas"],["am","fx_am"],["both","fx_both"],["split","fx_split"]])+'</div>'+period()+'<div class="st-hint">'+esc(T("st_unit"))+' '+esc(T("fx_gap"))+'</div></div>';
+    h+='<div class="st-sec"><h3>'+esc(T("fx_cov"))+'</h3>'+coverage()+'</div>';
+    const per=ents.map(e=>sumBy(e,a,b,r=>r.c));const nm=ents.map(e=>{let n=0;for(let m=a;m<=b;m++)if(covE(e,m))n++;return n});
+    const tot=o=>CD.cats.slice(0,CD.nCost).reduce((s,c)=>s+(-(o[c]||0)),0);
+    h+='<div class="st-sec"><div class="st-cards">'+ents.map((e,i)=>card(T("fx_total")+(ents.length>1?" · "+T(e==="cas"?"fx_cas":"fx_am"):""),nm[i]?fk(tot(per[i])):"–",esc(T("fx_months",String(nm[i]),String(b-a+1)))) +card(T("fx_c_owner"),nm[i]?fk(-(per[i].owner||0)):"–",esc(T("fx_excl")))+card(T("fx_c_xfer"),nm[i]?fk(-(per[i].xfer||0)):"–",esc(T("fx_excl")))).join("")+'</div></div>';
+    // by category
+    h+='<div class="st-sec"><h3>'+esc(T("fx_bycat"))+' <small>'+esc(mLab(a)+" – "+mLab(b))+'</small></h3><div class="st-tw"><table class="st-t fx-cat"><thead><tr><th>'+esc(T("fx_cat"))+'</th>'+ents.map(e=>'<th>'+esc(ents.length>1?T(e==="cas"?"fx_cas":"fx_am"):T("fx_amount"))+'</th>').join("")+(ents.length>1?'<th>'+esc(T("st_total"))+'</th>':'<th>%</th>')+'</tr></thead><tbody>';
+    const cs=CD.cats.slice(0,CD.nCost+CD.nExcl);const T0=ents.map((e,i)=>tot(per[i]));
+    for(const c of cs){const vals=ents.map((e,i)=>nm[i]?-(per[i][c]||0):null);const ex=CD.cats.indexOf(c)>=CD.nCost;
+      h+='<tr class="'+(ex?"fx-ex ":"")+(DRILL===c?"fx-on":"")+'"><td><button type="button" class="fx-dr" data-fx-drill="'+c+'">'+esc(cl(c))+'</button></td>'+vals.map(v=>'<td>'+fk(v)+'</td>').join("")+(ents.length>1?'<td>'+(vals.some(v=>v!=null)?fk(vals.reduce((s,v)=>s+(v||0),0)):"–")+'</td>':'<td>'+(ex||!nm[0]||!T0[0]?"":fp(vals[0]/T0[0]*100))+'</td>')+'</tr>'}
+    h+='<tr class="st-tot"><td>'+esc(T("fx_total"))+'</td>'+T0.map((v,i)=>'<td>'+(nm[i]?fk(v):"–")+'</td>').join("")+(ents.length>1?'<td>'+fk(T0.reduce((s,v)=>s+v,0))+'</td>':'<td></td>')+'</tr></tbody></table></div><div class="st-hint">'+esc(T("fx_tap_cat"))+'</div></div>';
+    if(DRILL)h+=drill(a,b,ents);
+    // monthly trend
+    const labs=[],ser=ents.map(e=>({name:T(e==="cas"?"fx_cas":e==="am"?"fx_am":"fx_both"),vals:[]}));
+    for(let m=a;m<=b;m++){labs.push(mLab(m,true));ents.forEach((e,i)=>{if(!covE(e,m)){ser[i].vals.push(null);return}const o=sumBy(e,m,m,r=>r.c);ser[i].vals.push(tot(o))})}
+    h+='<div class="st-sec"><h3>'+esc(T("fx_trend"))+'</h3>'+S().chart(ser,labs,{bars:true})+'</div>';
+    // YoY
+    const Y=2020+Math.floor(b/12),ys=[Y,Y-1,Y-2],ml=[...Array(12).keys()].map(m=>mLab(m,true).replace(/\s?\d+$/,""));
+    ents.forEach(e=>{const yser=ys.map((y,i)=>({name:String(y),dash:i>0,vals:[...Array(12).keys()].map(m=>{const mi=(y-2020)*12+m;if(mi<0||!covE(e,mi))return null;return tot(sumBy(e,mi,mi,r=>r.c))})}));
+      h+='<div class="st-sec"><h3>'+esc(T("fx_yoy"))+(ents.length>1||e!=="both"?' · '+esc(T(e==="cas"?"fx_cas":e==="am"?"fx_am":"fx_both")):'')+'</h3>'+S().chart(yser,ml,{maxLab:12})+'<div class="st-tw"><table class="st-t"><thead><tr><th></th>'+ys.map(y=>'<th>'+y+'</th>').join("")+'</tr></thead><tbody>'+
+      [...Array(12).keys()].map(m=>'<tr><td>'+esc(ml[m])+'</td>'+yser.map(s=>'<td>'+fk(s.vals[m])+'</td>').join("")+'</tr>').join("")+'<tr class="st-tot"><td>'+esc(T("st_total"))+'</td>'+yser.map(s=>'<td>'+(s.vals.some(v=>v!=null)?fk(s.vals.reduce((t,v)=>t+(v||0),0)):"–")+'</td>').join("")+'</tr></tbody></table></div></div>'});
+    // top payees per category
+    const eAll=ENT==="split"?"both":ENT;
+    const pc={};for(const r of X.rows){if(r.mi<a||r.mi>b||!inEnt(r,eAll)||r.amt>0&&CD.cats.indexOf(r.c)<CD.nCost&&r.c!=="tax")continue;if(CD.cats.indexOf(r.c)>=CD.nCost+CD.nExcl)continue;if(eAll!=="both"&&!covE(eAll,r.mi))continue;(pc[r.c]=pc[r.c]||{});pc[r.c][r.p]=(pc[r.c][r.p]||0)-r.amt}
+    h+='<div class="st-sec"><h3>'+esc(T("fx_top"))+'</h3><div class="fx-top">'+cs.filter(c=>pc[c]).map(c=>{const l=Object.entries(pc[c]).sort((x,y)=>y[1]-x[1]).slice(0,3);return '<div><b>'+esc(cl(c))+'</b>'+l.map(([p,v])=>'<div class="fx-tp"><span>'+esc(p)+'</span><span>'+fk(v)+'</span></div>').join("")+'</div>'}).join("")+'</div></div>';
+    h+=taxes(a,b);
+    h+='<div class="st-sec st-foot">'+esc(T("fx_foot"))+'</div>';
+    return h}
+  function card(k,v,sub){return '<div class="st-card"><div class="st-k">'+esc(k)+'</div><div class="st-v">'+v+'</div>'+(sub?'<div class="st-s">'+sub+'</div>':'')+'</div>'}
+  function drill(a,b,ents){const eAll=ENT==="split"?"both":ENT;const L=X.rows.filter(r=>r.c===DRILL&&r.mi>=a&&r.mi<=b&&inEnt(r,eAll)&&(eAll==="both"||covE(eAll,r.mi)));
+    const pay={};L.forEach(r=>{pay[r.p]=(pay[r.p]||0)-r.amt});const tp=Object.entries(pay).sort((x,y)=>y[1]-x[1]).slice(0,10);
+    const e0=Math.round(Date.UTC(2020,0,1)/DAY);const shown=L.slice().sort((x,y)=>y.d-x.d).slice(0,400);
+    return '<div class="st-sec fx-drill"><h3>'+esc(cl(DRILL))+' <small>'+esc(T("fx_ntx",String(L.length)))+'</small> <button type="button" class="st-lnk" data-fx-drill="">✕</button></h3>'+
+      '<div class="fx-top1">'+tp.map(([p,v])=>'<div class="fx-tp"><span>'+esc(p)+'</span><span>'+fk(v)+'</span></div>').join("")+'</div>'+
+      '<div class="st-tw"><table class="st-t"><thead><tr><th>'+esc(T("st_date"))+'</th><th>'+esc(T("fx_acc"))+'</th><th>'+esc(T("fx_payee"))+'</th><th>'+esc(T("fx_amount"))+'</th><th class="fx-nt">'+esc(T("fx_note"))+'</th></tr></thead><tbody>'+
+      shown.map(r=>'<tr><td>'+esc(new Date((e0+r.d)*DAY).toLocaleDateString(loc(),{timeZone:"UTC",day:"numeric",month:"numeric",year:"2-digit"}))+'</td><td>'+esc(CD.acc[r.a][2])+'</td><td class="fx-pl">'+esc(r.p)+'</td><td>'+fk(-r.amt)+'</td><td class="fx-nt">'+esc(r.n)+'</td></tr>').join("")+'</tbody></table></div>'+(L.length>400?'<div class="st-hint">'+esc(T("fx_more"))+'</div>':'')+'</div>'}
+  function taxes(a,b){const ys=2020+Math.floor(a/12),ye=2020+Math.floor(b/12);const dph=(CD.tax||[]).filter(t=>{const mi=miOf(t[1]);return mi>=a&&mi<=b});
+    let h='<div class="st-sec"><h3>'+esc(T("fx_tax_h"))+'</h3><div class="st-hint">'+esc(T("fx_tax_note"))+'</div>';
+    const ms=[...new Set(dph.map(t=>t[1]))].sort().reverse();
+    h+='<div class="st-tw"><table class="st-t"><thead><tr><th>'+esc(T("st_month"))+'</th><th>'+esc(T("fx_dph_cas"))+'</th><th>'+esc(T("fx_dph_am"))+'</th></tr></thead><tbody>'+
+      ms.map(m=>{const g=e=>{const t=dph.find(x=>x[0]===e&&x[1]===m);return !t?"–":t[3]==="refund"?esc(T("fx_refund")):fk(t[2])};return '<tr><td>'+esc(mLab(miOf(m)))+'</td><td>'+g("cas")+'</td><td>'+g("am")+'</td></tr>'}).join("")+(ms.length?'':'<tr><td colspan="3">–</td></tr>')+'</tbody></table></div>';
+    const an=(CD.taxY||[]).filter(t=>t[1]>=ys-1&&t[1]<=ye);
+    h+='<h3 style="margin-top:12px">'+esc(T("fx_tax_y"))+'</h3><div class="st-tw"><table class="st-t"><thead><tr><th>'+esc(T("fx_year"))+'</th><th>'+esc(T("fx_ent"))+'</th><th>'+esc(T("fx_kind"))+'</th><th>'+esc(T("fx_amount"))+'</th><th class="fx-nt">'+esc(T("fx_note"))+'</th></tr></thead><tbody>'+
+      an.map(t=>'<tr><td>'+t[1]+'</td><td>'+esc(T(t[0]==="cas"?"fx_cas":"fx_am"))+'</td><td>'+esc(t[2])+'</td><td>'+fk(t[3])+'</td><td class="fx-nt">'+esc(t[4])+'</td></tr>').join("")+'</tbody></table></div>';
+    h+='<h3 style="margin-top:12px">'+esc(T("fx_docs"))+'</h3><ul class="fx-docs">'+(CD.docs||[]).map(d=>'<li>'+esc((d[0]?d[0]+" · ":"")+T(d[1]==="cas"?"fx_cas":d[1]==="am"?"fx_am":"fx_both")+" · "+d[3])+'</li>').join("")+'</ul></div>';
+    return h}
+  // ---------------- STATEMENTS ----------------
+  function houses(){const fd=S().fd();return fd.L.map((n,i)=>i).filter(i=>/vav|podko|dafn|lake/i.test(fd.L[i]))}
+  function incM(ent,mi){const fd=S().fd();if(!fd)return null;const y=2020+Math.floor(mi/12),m=mi%12,a=Math.round(Date.UTC(y,m,1)/DAY),b=Math.round(Date.UTC(y,m+1,1)/DAY)-1;
+    const hs=new Set(houses());const boats=fd.L.map((_,i)=>i).filter(i=>!hs.has(i));
+    if(ent==="cas"){const o=S().agg(boats,a,b);return o.mine+o.cas}const o=S().agg([...hs],a,b);return o.inc}
+  function statements(){const now=TOM;const ents=SENT==="both"?["cas","am"]:[SENT];
+    let h='<div class="st-sec"><div class="st-row">'+seg("data-fx-sent",SENT,[["cas","fx_cas"],["am","fx_am"],["both","fx_both"]])+seg("data-fx-sg",SG,[["y","fx_g_y"],["m","fx_g_m"]]);
+    if(SG==="m"){const Y0=2020+Math.floor(X.lo/12),Y1=2020+Math.floor(X.hi/12);h+='<select data-fx-sy>'+[...Array(Y1-Y0+1).keys()].map(k=>Y1-k).map(y=>'<option'+(y===SY?" selected":"")+'>'+y+'</option>').join("")+'</select>'}
+    h+='</div><div class="st-hint">'+esc(T("st_unit"))+' '+esc(T("fx_st_note"))+'</div></div>';
+    // columns
+    let cols=[];if(SG==="y"){const Y0=2020+Math.floor(X.lo/12),Y1=2020+Math.floor(X.hi/12);for(let y=Y1;y>=Y0;y--)cols.push({l:String(y),ms:[...Array(12).keys()].map(m=>(y-2020)*12+m)})}
+    else{for(let m=11;m>=0;m--){const mi=(SY-2020)*12+m;cols.push({l:mLab(mi,true),ms:[mi]})}}
+    const val=(ent,ms,f)=>{const cm=ms.filter(m=>ents.length>1?ents.every(e=>covE(e,m)):covE(ent,m));if(!cm.length)return {v:null,n:0};let v=0;for(const m of cm)v+=f(m);return {v,n:cm.length}};
+    const catM={};const cm=(ent,mi,c)=>{const k=ent+mi;if(!catM[k]){catM[k]={};for(const r of X.rows)if(r.mi===mi&&(ent==="all"||r.ent===ent))catM[k][r.c]=(catM[k][r.c]||0)+r.amt}return -(catM[k][c]||0)};
+    const E=ents.length>1?"all":ents[0];
+    const line=(lab,f,cls,key)=>{const cells=cols.map(c=>val(E,c.ms,f));return '<tr class="'+(cls||"")+'"><td>'+(key?'<button type="button" class="fx-dr" data-fx-open="'+key+'">'+(OPEN[key]?"▾ ":"▸ ")+esc(lab)+'</button>':esc(lab))+'</td>'+cells.map(x=>'<td>'+(x.v==null?"–":fk(x.v)+(SG==="y"&&x.n<12?'<sup>'+x.n+'</sup>':''))+'</td>').join("")+'</tr>'};
+    const inc0=m=>ents.reduce((s,e)=>s+(incM(e,m)||0),0),rent=m=>-cm(E,m,"i_rent"),inc=m=>inc0(m)+rent(m);
+    const ops=m=>OPS.reduce((s,c)=>s+cm(E,m,c),0);
+    let t='<div class="st-tw"><table class="st-t fx-pl"><thead><tr><th></th>'+cols.map(c=>'<th>'+esc(c.l)+'</th>').join("")+'</tr></thead><tbody>';
+    t+=line(T("fx_pl_inc"),inc0,"fx-b");
+    t+=line(T("fx_pl_rent"),rent,"fx-b");
+    t+=line(T("fx_pl_bankinc"),m=>-cm(E,m,"i_airbnb"),"fx-sub");
+    t+=line(T("fx_pl_ops"),ops,"fx-b","ops");
+    if(OPEN.ops)OPS.forEach(c=>{t+=line("   "+cl(c),m=>cm(E,m,c),"fx-sub")});
+    t+=line(T("fx_pl_opres"),m=>inc(m)-ops(m),"st-tot");
+    t+=line(cl("tax"),m=>cm(E,m,"tax"));
+    t+=line(cl("loan"),m=>cm(E,m,"loan"));
+    t+=line(T("fx_pl_res"),m=>inc(m)-ops(m)-cm(E,m,"tax")-cm(E,m,"loan"),"st-tot");
+    t+='<tr><td colspan="'+(cols.length+1)+'" class="fx-memo">'+esc(T("fx_memo"))+'</td></tr>';
+    ["asset","home","owner","xfer"].forEach(c=>{t+=line(cl(c),m=>cm(E,m,c),"fx-sub")});
+    ["i_loan","i_asset","i_other"].forEach(c=>{t+=line(cl(c),m=>-cm(E,m,c),"fx-sub")});
+    t+='</tbody></table></div>';
+    h+='<div class="st-sec"><h3>'+esc(T("fx_pl"))+'</h3>'+t+'<div class="st-hint">'+esc(T("fx_pl_hint"))+'</div></div>';
+    // cashflow per account
+    let c2='<div class="st-tw"><table class="st-t fx-pl"><thead><tr><th></th>'+cols.map(c=>'<th>'+esc(c.l)+'</th>').join("")+'</tr></thead><tbody>';
+    CD.acc.forEach(([k,e,l],ai)=>{if(!ents.includes(e))return;const cf=(ms,sg)=>{const cm2=ms.filter(m=>X.cov[k].has(m));if(!cm2.length)return null;let v=0;const S2=new Set(cm2);for(const r of X.rows)if(r.a===ai&&S2.has(r.mi)&&(sg>0?r.amt>0:sg<0?r.amt<0:r.c==="xfer"))v+=r.amt;return v};
+      c2+='<tr class="fx-b"><td colspan="'+(cols.length+1)+'">'+esc(l)+' · '+esc(T(e==="cas"?"fx_cas":"fx_am"))+'</td></tr>';
+      [["fx_cf_in",1],["fx_cf_out",-1],["fx_cf_xf",0]].forEach(([lab,sg])=>{c2+='<tr class="fx-sub"><td>'+esc(T(lab))+'</td>'+cols.map(c=>'<td>'+fk(cf(c.ms,sg))+'</td>').join("")+'</tr>'});
+      c2+='<tr class="st-tot"><td>'+esc(T("fx_cf_net"))+'</td>'+cols.map(c=>{const i=cf(c.ms,1),o=cf(c.ms,-1);return '<td>'+(i==null?"–":fk(i+o))+'</td>'}).join("")+'</tr>'});
+    c2+='</tbody></table></div>';
+    h+='<div class="st-sec"><h3>'+esc(T("fx_cf"))+'</h3>'+c2+'</div>';
+    // balance (ACTA M)
+    h+='<div class="st-sec"><h3>'+esc(T("fx_bal"))+'</h3>'+balance(ents)+'</div>';
+    return h}
+  function balance(ents){if(!ents.includes("cas"))return '<p class="st-msg">'+esc(T("fx_bal_am"))+'</p>';
+    const st=CD.st||{};const yrs={};Object.keys(st).forEach(y=>{yrs[y]=yrs[y]||{};yrs[+y-1]=yrs[+y-1]||{}});
+    const Y0=2020+Math.floor(X.lo/12),Y1=2020+Math.floor(X.hi/12);const cols=[];for(let y=Y1;y>=Math.max(2020,Y0);y--)cols.push(y);
+    const get=(y,kind,side,row)=>{const a=st[y]&&st[y][kind];if(a){const r=a.find(r=>r[0]===side&&r[3]===row);if(r)return r[4]}const b=st[y+1]&&st[y+1][kind];if(b){const r=b.find(r=>r[0]===side&&r[3]===row);if(r)return r[5]}return undefined};
+    const has=(y,kind)=>!!((st[y]&&st[y][kind])||(st[y+1]&&st[y+1][kind]));
+    const L=[["vzz","V",1,"fx_b_rev"],["vzz","V",3,"fx_b_cons"],["vzz","V",9,"fx_b_staff"],["vzz","V",20,"fx_b_oinc"],["vzz","V",24,"fx_b_oexp"],["vzz","V",49,"fx_b_ebt"],["vzz","V",50,"fx_b_tax"],["vzz","V",55,"fx_b_net"],
+      ["rozv","A",1,"fx_b_assets"],["rozv","A",3,"fx_b_fixed"],["rozv","A",37,"fx_b_cur"],["rozv","A",75,"fx_b_cash"],["rozv","P",2,"fx_b_eq"],["rozv","P",29,"fx_b_liab"],["rozv","P",42,"fx_b_partner"],["rozv","P",51,"fx_b_trade"]];
+    let t='<div class="st-tw"><table class="st-t fx-pl"><thead><tr><th></th>'+cols.map(y=>'<th>'+y+'</th>').join("")+'</tr></thead><tbody>';
+    let sec="";L.forEach(([k,s,r,lab])=>{const hd=k==="vzz"?"fx_vzz":"fx_rozv";if(hd!==sec){sec=hd;t+='<tr class="fx-b"><td colspan="'+(cols.length+1)+'">'+esc(T(hd))+'</td></tr>'}
+      t+='<tr class="fx-sub"><td>'+esc(T(lab))+'</td>'+cols.map(y=>{if(!has(y,k))return '<td class="fx-miss">'+esc(T("fx_missing"))+'</td>';const v=get(y,k,s,r);return '<td>'+(v==null?"0,0":fk(v*1000))+'</td>'}).join("")+'</tr>'});
+    t+='</tbody></table></div><div class="st-hint">'+esc(T("fx_bal_note"))+'</div>';return t}
+  // ---------------- API for the t486 panel ----------------
+  window.FinX={ensure,html(tab){if(!CD)return '<p class="st-msg">'+esc(LOAD||!ERR?T("st_loading"):ERR)+'</p>';return tab==="cost"?costs():statements()}};
+  document.addEventListener("click",e=>{const p=document.getElementById("st-panel");if(!p||!p.contains(e.target))return;const x=e.target.closest("[data-fx-ent],[data-fx-pre],[data-fx-drill],[data-fx-sent],[data-fx-sg],[data-fx-open]");if(!x)return;
+    const d=x.dataset;if(d.fxEnt)ENT=d.fxEnt;else if(d.fxSent)SENT=d.fxSent;else if(d.fxSg)SG=d.fxSg;else if(d.fxOpen)OPEN[d.fxOpen]=!OPEN[d.fxOpen];
+    else if(d.fxDrill!=null){DRILL=d.fxDrill&&DRILL!==d.fxDrill?d.fxDrill:null}
+    else if(d.fxPre){const Y=Math.floor(X.hi/12);if(d.fxPre==="y"){FROMM=Math.max(X.lo,Y*12);TOM=X.hi}else if(d.fxPre==="ly"){FROMM=Math.max(X.lo,(Y-1)*12);TOM=(Y-1)*12+11}else if(d.fxPre==="12"){TOM=X.hi;FROMM=Math.max(X.lo,X.hi-11)}else{FROMM=X.lo;TOM=X.hi}}
+    S().rer()});
+  document.addEventListener("change",e=>{const x=e.target;if(!x.closest||!x.closest("#st-panel"))return;
+    if(x.hasAttribute("data-fx-from")){FROMM=+x.value;if(TOM<FROMM)TOM=FROMM}else if(x.hasAttribute("data-fx-to")){TOM=+x.value;if(FROMM>TOM)FROMM=TOM}else if(x.hasAttribute("data-fx-sy"))SY=+x.value;else return;S().rer()});
+})();
+
+
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 })();
