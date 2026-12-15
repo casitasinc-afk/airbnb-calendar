@@ -5100,11 +5100,11 @@ function parkDraft(code,force){
     let v=0,cur=lo;const segs=P.slice().sort((x,y)=>x[0]-y[0]);
     for(const [f,t] of segs){const f2=Math.max(f,lo),t2=Math.min(t,hi);if(f2>t2)continue;if(f2>cur)v+=S().agg([li],cur,f2-1).cas;v+=S().agg([li],f2,t2).inc;cur=t2+1}
     if(cur<=hi)v+=S().agg([li],cur,hi).cas;return v}
-  function aSum(ai,y){const o={cr:0,im:0,op:0,pers:0,fin:0,n:0};const A=CD.assets[ai];for(const r of X.rows){if(r.as!==ai)continue;if(!inOwn(A,r.d))continue;if(y!=null&&yOf(r)!==y)continue;if(r.cls in o){o[r.cls]+=r.amt;o.n++}}return o}
+  function aSum(ai,y){const o={cr:0,im:0,op:0,pers:0,fin:0,sale:0,n:0};const A=CD.assets[ai];for(const r of X.rows){if(r.as!==ai)continue;if(!inOwn(A,r.d))continue;if(y!=null&&yOf(r)!==y)continue;if(r.cls==="inc"&&r.c==="i_asset"){o.sale+=r.amt;o.n++;continue}if(r.cls in o){o[r.cls]+=r.amt;o.n++}}return o}
   function assets(){const ents=ENT==="split"?["cas","am"]:[ENT];const ys=yrs();const y=AY==="all"?null:+AY;
     let h='<div class="st-sec"><div class="st-row">'+seg("data-fx-ent",ENT,[["cas","fx_cas"],["am","fx_am"],["both","fx_both"],["split","fx_split"]])+'<select data-fx-ay><option value="all"'+(AY==="all"?" selected":"")+'>'+esc(T("fx_as_all"))+'</option>'+ys.map(v=>'<option'+(String(v)===AY?" selected":"")+'>'+v+'</option>').join("")+'</select></div><div class="st-hint">'+esc(T("st_unit"))+' '+esc(T("fx_as_note"))+'</div></div>';
     ents.forEach(e=>{const L=CD.assets.map((A,i)=>i).filter(i=>e==="both"||CD.assets[i][2]===e);
-      const SV={};((CD.sheet||{}).assets||[]).forEach(x=>{if(x[3])SV[x[3]]=(SV[x[3]]||0)+x[1]});const rowsH=L.map(i=>{const A=CD.assets[i],s=aSum(i,y),inc=aIncome(i,y,y);if(!s.n&&!inc)return null;const net=(inc||0)+s.cr+s.im+s.op;
+      const SV={};((CD.sheet||{}).assets||[]).forEach(x=>{if(x[3])SV[x[3]]=(SV[x[3]]||0)+x[1]});const rowsH=L.map(i=>{const A=CD.assets[i],s=aSum(i,y),inc0=aIncome(i,y,y),inc=inc0==null&&!s.sale?null:(inc0||0)+s.sale;if(!s.n&&!inc)return null;const net=(inc||0)+s.cr+s.im+s.op;
         return {i,html:'<tr class="'+(ASEL===i?"fx-on":"")+'"><td><button type="button" class="fx-dr" data-fx-asel="'+i+'">'+esc(A[1])+'</button> <small class="fx-ent">'+esc(T("fx_kind_"+A[3]))+'</small></td><td class="fx-own">'+esc(ownTxt(A))+'</td><td>'+(SV[A[0]]!=null?fk(SV[A[0]]):"–")+'</td><td>'+(inc==null?"–":fk(inc))+'</td><td>'+fk(-s.cr)+'</td><td>'+fk(-s.im)+'</td><td>'+fk(-s.op)+'</td><td>'+fk(net)+'</td><td>'+fk(s.fin)+'</td><td>'+fk(net+s.fin)+'</td></tr>',inc:inc||0,s,net}}).filter(Boolean);
       const un={cr:0,im:0,op:0};for(const r of X.rows){if(r.as!==-1||!(r.cls in un)||!inEnt(r,e))continue;if(y!=null&&yOf(r)!==y)continue;un[r.cls]+=r.amt}
       const tt=rowsH.reduce((t,x)=>({inc:t.inc+x.inc,cr:t.cr+x.s.cr,im:t.im+x.s.im,op:t.op+x.s.op,fin:t.fin+x.s.fin}),{inc:0,cr:0,im:0,op:0,fin:0});
@@ -5129,11 +5129,11 @@ function parkDraft(code,force){
     const A=CD.assets[ASEL];const L=X.rows.filter(r=>r.as===ASEL);
     let t='<div class="st-tw"><table class="st-t fx-pl"><thead><tr><th></th>'+ys.map(y=>'<th>'+y+'</th>').join("")+'<th>'+esc(T("st_total"))+'</th></tr></thead><tbody>';
     const col=f=>ys.map(y=>'<td>'+fk(f(y))+'</td>').join("")+'<td>'+fk(f(null))+'</td>';
-    t+='<tr class="fx-b"><td>'+esc(T("fx_as_inc"))+'</td>'+col(y=>aIncome(ASEL,y,y))+'</tr>';
+    t+='<tr class="fx-b"><td>'+esc(T("fx_as_inc"))+'</td>'+col(y=>(aIncome(ASEL,y,y)||0)+aSum(ASEL,y).sale)+'</tr>';
     ["cr","im","op"].forEach(k=>{t+='<tr class="fx-sub"><td>'+esc(T("fx_cls_"+k))+'</td>'+col(y=>-aSum(ASEL,y)[k])+'</tr>'});
-    t+='<tr class="st-tot"><td>'+esc(T("fx_as_net"))+'</td>'+col(y=>{const s=aSum(ASEL,y);return (aIncome(ASEL,y,y)||0)+s.cr+s.im+s.op})+'</tr>';
+    t+='<tr class="st-tot"><td>'+esc(T("fx_as_net"))+'</td>'+col(y=>{const s=aSum(ASEL,y);return (aIncome(ASEL,y,y)||0)+s.sale+s.cr+s.im+s.op})+'</tr>';
     t+='<tr class="fx-sub"><td>'+esc(T("fx_cls_fin"))+'</td>'+col(y=>aSum(ASEL,y).fin)+'</tr>';
-    t+='<tr class="st-tot"><td>'+esc(T("fx_as_netf"))+'</td>'+col(y=>{const s=aSum(ASEL,y);return (aIncome(ASEL,y,y)||0)+s.cr+s.im+s.op+s.fin})+'</tr></tbody></table></div>';
+    t+='<tr class="st-tot"><td>'+esc(T("fx_as_netf"))+'</td>'+col(y=>{const s=aSum(ASEL,y);return (aIncome(ASEL,y,y)||0)+s.sale+s.cr+s.im+s.op+s.fin})+'</tr></tbody></table></div>';
     const li=CD.liab.filter(l=>(l[3]||"").split("+").includes(A[0])).map(l=>l[1]);const os=CD.own&&CD.own[A[0]];const oh=os?'<div class="st-hint">'+esc(T("fx_own_h"))+': '+esc(ownTxt(A))+' – '+esc(os.src)+(ownP(A)?' '+esc(T("fx_own_rule")):'')+'</div>':'';
     return '<div class="st-sec fx-drill"><h3>'+esc(A[1])+' <small>'+esc(T("fx_kind_"+A[3]))+' · '+esc(T(A[2]==="cas"?"fx_cas":"fx_am"))+'</small> <button type="button" class="st-lnk" data-fx-asel="">✕</button></h3>'+t+oh+(li.length?'<div class="st-hint">'+esc(T("fx_as_liab"))+': '+esc(li.join(", "))+'</div>':'')+'<h3 style="margin-top:10px">'+esc(T("fx_as_tx"))+' <small>'+esc(T("fx_ntx",String(L.length)))+'</small></h3>'+txTable(L)+'</div>'}
   function liabData(){const ys=yrs().slice().reverse();const out=[];const H=CD.hypo||{bal:{}};
