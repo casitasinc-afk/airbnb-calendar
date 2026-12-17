@@ -2257,6 +2257,7 @@ const wpAirbnbNote=(listing,iso,code)=>{
   if(!s&&code)s=pick(N[code]);
   return s;
 };
+Object.assign(I18N,{wp_private:{cz:"soukromé",ukr:"приватне",gb:"private"}}); // t530u
 const WP_LONG=7; // nights at/above this = "dlouhý pobyt" on arrival (no invented extras)
 const WP=(function(){
   const btn=document.getElementById("wp-btn"), panel=document.getElementById("wp-panel"), body=document.getElementById("wp-body");
@@ -2289,6 +2290,13 @@ const WP=(function(){
     outs.forEach(it=>{if(inns.some(x=>x.listing===it.listing))turns.add(it.listing)});
     outs.forEach(it=>{it.turn=turns.has(it.listing)});
     inns.forEach(it=>{it.turn=turns.has(it.listing)});
+    // t530u: private stays = houseboat nights blocked by the host WITH a host note (DATA.PB = [[listing, firstNight, checkout]]).
+    // Cleaning on the checkout day (day after the last blocked night), in the departure column: "Klara (private)".
+    (Array.isArray(D.PB)?D.PB:[]).forEach(b=>{
+      if(!Array.isArray(b)||b[2]!==iso)return;
+      const listing=b[0]; if(!listing||(typeof isHouse==="function"&&isHouse(listing)))return;
+      outs.push({listing,code:"",nights:0,guests:"",long:false,turn:false,note:"",priv:true});
+    });
     outs.sort(byOrd);inns.sort(byOrd);
     return {outs,inns};
   };
@@ -2297,6 +2305,7 @@ const WP=(function(){
     if(it.turn)notes.push(T("wp_turn"));
     if(side==="in"&&it.long)notes.push(T("wp_long"));
     if(it.note)notes.push(it.note);
+    if(it.priv)return '<span class="wp-chip wp-priv"><span class="n">'+esc(wpShort(it.listing))+'</span> ('+esc(T("wp_private"))+')</span>';
     const gc=(side==="in"&&it.guests)?`&nbsp;<span class="gc">(${esc(it.guests)})</span>`:"";
     const nt=notes.length?` <span class="wp-note${it.turn?" turn":""}">${esc(notes.join(" "))}</span>`:"";
     return `<span class="wp-chip"><span class="n">${esc(wpShort(it.listing))}</span>${gc}${nt}</span>`;
