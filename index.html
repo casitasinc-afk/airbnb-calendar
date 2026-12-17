@@ -4209,6 +4209,20 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
   const DR_LETTERS=["B","C","D"];
   // t90u: the 4 guide-site boxes (1 arrival form, 2 main guest reads the website, 3 house rules, 4 toilet instructions).
   // Returns the missing ones for a houseboat stay arriving today/tomorrow (or already in house). Messages count too.
+  // t97u: guide box 1 confirmed details (PIN-only meta "gf" = {t: transport, c: cars, p: [plates], e: eta, n: guests})
+  // -> "Car · 2 cars · 1AB 2345, 2CD 6789 · 16:30 · 4 guests" (plates only shown in the checklist detail, not the compact Web row)
+  const gfTxt=(t,plates)=>{
+    const gf=metaOf(t).gf; if(!gf||typeof gf!=="object")return "";
+    const parts=[]; const tr=String(gf.t||"");
+    if(tr)parts.push(TR_LABEL[tr]||tr);
+    const nc=Number(gf.c)||0;
+    if(nc>1)parts.push(nc+" "+(LANG==="cz"?(nc<=4?"auta":"aut"):LANG==="ukr"?(nc<=4?"авто":"авто"):(nc===1?"car":"cars")));
+    if(plates&&Array.isArray(gf.p)&&gf.p.length)parts.push(gf.p.join(", "));
+    if(gf.e)parts.push(String(gf.e));
+    const n=Number(gf.n)||0;
+    if(n>0)parts.push(n+" "+TP("guests",n));
+    return parts.join(" · ");
+  };
   const gMiss=t=>{
     const m=metaOf(t);
     if((t.kind||"message")!=="message"||m.hs||isHouse(t.listing)||!t.start_date||!todayYmd())return [];
@@ -4255,7 +4269,8 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     const readRow=house?"":row(read,false,"read",T("ck_read"));
     // t450u: the three big buttons on the houseboat guide site (houseboats only; box → PIN-gated inbox meta "gk" = {"1":iso,"2":iso,"3":iso})
     const gk=m.gk||{};
-    const gRows=house?"":["1","2","3","4"].map(k=>row(!!gk[k],false,"g"+k,T("ck_g"+k),gk[k]?esc(String(gk[k]).slice(5,16).replace("T"," ")):"")).join("");
+    const gfDet=house?"":gfTxt(t,true);
+    const gRows=house?"":["1","2","3","4"].map(k=>row(!!gk[k],false,"g"+k,T("ck_g"+k),[gk[k]?esc(String(gk[k]).slice(5,16).replace("T"," ")):"",(k==="1"&&gfDet)?esc(gfDet):""].filter(Boolean).join(" · "))).join("");
     const plateRow=house?"":row(!!plate,na,"plate",T("ck_plate"),na?esc(T("ck_na")):(plate?esc(plate):""));
     return `<div class="ms-ck" data-ms-ck="${house?"house":far?"far":"soon"}">${gm.length?`<div class="ms-gwarn" data-ms-gwarn="${gm.join("")}">${esc(T("ck_gwarn",gMissTxt(gm)))}</div>`:""}${arrRow}${toiletRow}${formRow}${rulesRow}${brokenRow}${readRow}${gRows}${plateRow}${row(!!eta,false,"eta",T("ck_eta"),eta?esc(eta):"")}${row(!!tr,false,"tr",T("ck_tr"),trLab)}</div>`;
   };
@@ -4280,7 +4295,8 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     if(!house){
       const gk=m.gk||{};
       const ok={1:!!gk[1]||!!m.cf,2:!!gk[2]||!!m.ro,3:!!gk[3]||!!m.rl,4:!!gk[4]||!!m.tl};
-      web=`<div class="ms-web" data-ms-web>${esc(T("ms_web"))} ${["1","2","3","4"].map(k=>`<span class="ms-wchip ${ok[k]?"on":"off"}" title="${esc(T("ck_g"+k))}">${k}</span>`).join("")}</div>`;
+      const gfW=gfTxt(t,false);
+      web=`<div class="ms-web" data-ms-web>${esc(T("ms_web"))} ${["1","2","3","4"].map(k=>`<span class="ms-wchip ${ok[k]?"on":"off"}" title="${esc(T("ck_g"+k))}">${k}</span>`).join("")}${gfW?` <span class="ms-wgf" data-ms-gf>${esc(gfW)}</span>`:""}</div>`;
     }
     return `${web}<div class="ms-meta"><span>${esc(T("ck_tr"))}${house?"":" · "+esc(T("ck_plate"))}: ${esc(mov)}</span><span>${esc(T("ck_eta"))}: ${esc(etaTxt)}</span></div>`;
   };
