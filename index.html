@@ -942,7 +942,7 @@ body.rv-open{overflow:hidden}
 .rv-full{color:#2563EB;font-size:13px;text-decoration:none;white-space:nowrap}.rv-full:hover{text-decoration:underline}
 .rv-x{border:1px solid #D1D5DB;background:#fff;border-radius:999px;width:34px;height:34px;font-size:16px;cursor:pointer;flex-shrink:0}
 .rv-sum{color:#374151;font-size:13px;margin:10px 0 8px;line-height:1.4}
-.rv-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rv-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .rv-card{border:1px solid #E5E7EB;border-radius:10px;padding:8px 10px;min-width:0}.rv-k{font-size:12px;color:#6B7280}.rv-v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}.rv-v.rv-small{font-size:14px;line-height:1.3;font-weight:600}.rv-s{font-size:11px;color:#6B7280}
 .rv-sec{padding:12px 0;border-bottom:1px solid #F3F4F6}.rv-sec h3{font-size:15px;margin:2px 0 4px}.rv-cap{color:#6B7280;font-size:12px;margin:0 0 8px}
 .rv-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
@@ -953,6 +953,29 @@ body.rv-open{overflow:hidden}
 .rv-seg button+button{border-left:1px solid #D1D5DB}.rv-seg button[aria-pressed="true"]{background:#111827;color:#fff}
 .rv-lnk{border:0;background:none;color:#2563EB;font:inherit;font-size:13px;cursor:pointer;padding:4px 2px}
 .rv-svg{width:100%;height:auto;display:block;touch-action:manipulation}
+/* t548u star shares + review rate */
+.rv-note{font-size:11.5px;color:#6B7280;margin:6px 0 0;line-height:1.4}
+.rv-share{margin-top:10px;border:1px solid #E5E7EB;border-radius:10px;padding:8px 10px}
+.rv-share-h{font-size:12px;color:#6B7280;margin-bottom:6px}
+.rv-sb{display:flex;width:100%;height:22px;border-radius:5px;overflow:hidden;background:#F3F4F6}
+.rv-sb i{display:block;height:100%}
+.rv-sb.rv-sb-sm{height:10px;border-radius:3px;min-width:70px}
+.rv-sl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.rv-sl div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.rv-sl span{font-size:12px;color:#374151;display:inline-flex;align-items:center;gap:4px}
+.rv-sl span i{display:inline-block;width:9px;height:9px;border-radius:2px}
+.rv-sl b{font-size:18px;font-variant-numeric:tabular-nums}
+.rv-t td.rv-mix{min-width:80px}
+/* t548u mobile scorecard: stacked cards below 640px, no sideways scroll */
+.rv-mcards{display:none}
+.rv-mc{border-bottom:1px solid #F3F4F6;padding:8px 2px;cursor:pointer}.rv-mc.rv-on{background:#EFF6FF}
+.rv-mc-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13.5px}.rv-mc-h b{font-size:14.5px}
+.rv-mc-m{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:#374151;font-variant-numeric:tabular-nums;margin-top:2px}
+.rv-mc-m i{font-style:normal;color:#6B7280}
+.rv-mc .rv-sb{margin:6px 0 4px;min-width:0}
+.rv-mc-s{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.rv-mc-s span{display:flex;flex-direction:column;min-width:0}.rv-mc-s i{font-style:normal;color:#6B7280;font-size:11px}
+.rv-msort{display:none;align-items:center;gap:6px;font-size:12.5px;color:#374151;margin-bottom:4px}
 .rv-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#374151;margin-top:4px}.rv-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .rv-leg i.rv-ln{height:3px;border-radius:2px;vertical-align:2px;width:14px}
 .rv-tip{font-size:12.5px;color:#374151;min-height:18px;margin-top:4px}
@@ -979,7 +1002,7 @@ body.rv-open{overflow:hidden}
 @media (max-width:420px){.rv-bar{flex-wrap:wrap;gap:6px 8px}.rv-bar b{white-space:normal}.rv-upd{flex:1 1 auto}.rv-full{margin-left:auto}}
 @media (max-width:640px){.rv-t th:last-child,.rv-t td.rv-top{display:none}.rv-t th,.rv-t td{padding:4px 5px}.rv-t{font-size:12.5px}.rv-t th{white-space:normal}}
 @media (max-width:374px){.rv-t th,.rv-t td{padding:4px 3px}.rv-t{font-size:12px}}
-@media (max-width:640px){.rv-cards{grid-template-columns:repeat(2,1fr)}.rv-card.rv-wide{grid-column:span 2}.rv-v{font-size:18px}.rv-cat{grid-template-columns:minmax(100px,42%) 1fr 34px;gap:8px}.rv-bar b{font-size:16px}.rv-seg button{padding:5px 7px}}
+@media (max-width:640px){.rv-tw{display:none}.rv-mcards{display:block}.rv-msort{display:flex}.rv-cards{grid-template-columns:repeat(2,1fr)}.rv-sl b{font-size:15px}.rv-t td.rv-mix{display:none}.rv-t th.rv-mix{display:none}.rv-card.rv-wide{grid-column:span 2}.rv-v{font-size:18px}.rv-cat{grid-template-columns:minmax(100px,42%) 1fr 34px;gap:8px}.rv-bar b{font-size:16px}.rv-seg button{padding:5px 7px}}
 </style>
 </head>
 <body>
@@ -5328,7 +5351,7 @@ function parkDraft(code,force){
     "rv_full":{"cz":"Celá stránka ↗","ukr":"Повна сторінка ↗","gb":"Full page ↗"},
     "rv_gen":{"cz":"data z {0}","ukr":"дані від {0}","gb":"data from {0}"},
     "rv_nodata":{"cz":"Data recenzí zatím nejsou k dispozici.","ukr":"Дані відгуків поки недоступні.","gb":"Review data isn't available yet."},
-    "rv_sum":{"cz":"Celkem {0} recenzí ({1} – {2}), průměr {3}★, {4} dalo 5★. Níže uvedených {5} problémů pochází z {6} recenzí s textem ({7} – {8}).","ukr":"Загалом {0} відгуків ({1} – {2}), середня оцінка {3}★, {4} поставили 5★. Наведені нижче {5} проблем узято з {6} текстових відгуків ({7} – {8}).","gb":"Across {0} reviews ({1} – {2}), guests rated stays {3}★ on average and {4} gave 5★. The {5} issues below come from the {6} full-text reviews ({7} – {8})."},
+    "rv_sum":{"cz":"Hosté hodnotili pobyty průměrně {3}★ ({1} – {2}) a {4} recenzí dalo 5★; recenzi nám nechalo {9} dokončených pobytů. Níže uvedených {5} problémů pochází z {6} recenzí s textem ({7} – {8}).","ukr":"Гості оцінили перебування в середньому на {3}★ ({1} – {2}), {4} відгуків мали 5★; відгук залишили {9} завершених перебувань. Наведені нижче {5} проблем узято з {6} текстових відгуків ({7} – {8}).","gb":"Guests rated stays {3}★ on average ({1} – {2}) and {4} of reviews gave 5★; {9} of completed stays left a review. The {5} issues below come from the {6} full-text reviews ({7} – {8})."},
     "rv_total":{"cz":"Recenzí celkem","ukr":"Усього відгуків","gb":"Total reviews"},
     "rv_insel":{"cz":"v aktuálním výběru","ukr":"у поточному виборі","gb":"in current selection"},
     "rv_avg":{"cz":"Průměrné hodnocení","ukr":"Середня оцінка","gb":"Average rating"},
@@ -5351,15 +5374,29 @@ function parkDraft(code,force){
     "rv_stars":{"cz":"Hodnocení","ukr":"Оцінка","gb":"Star rating"},
     "rv_s_all":{"cz":"Všechna hodnocení","ukr":"Усі оцінки","gb":"All ratings"},
     "rv_s_le4":{"cz":"4★ a méně","ukr":"4★ і менше","gb":"4★ and below"},
+    "rv_sort":{"cz":"Řadit podle","ukr":"Сортувати за","gb":"Sort by"},
     "rv_reset":{"cz":"Resetovat","ukr":"Скинути","gb":"Reset"},
-    "rv_chart":{"cz":"Přijaté recenze v čase","ukr":"Отримані відгуки в часі","gb":"Reviews received over time"},
-    "rv_chart_cap":{"cz":"Měsíční počet recenzí podle hvězdiček (levá osa) a vývoj průměrného hodnocení (pravá osa). Klepnutím na měsíc zobrazíte detail.","ukr":"Кількість відгуків за місяць за зірками (ліва вісь) і динаміка середньої оцінки (права вісь). Торкніться місяця, щоб побачити деталі.","gb":"Monthly reviews by star rating (left axis) with the average rating trend (right axis). Tap a month for details."},
+    "rv_rate":{"cz":"Podíl pobytů s recenzí","ukr":"Частка перебувань з відгуком","gb":"Review rate"},
+    "rv_rate_d":{"cz":"% pobytů, které nám nechaly recenzi","ukr":"% перебувань, що залишили нам відгук","gb":"% of stays that left a review"},
+    "rv_share_of":{"cz":"podíl recenzí","ukr":"частка відгуків","gb":"share of reviews"},
+    "rv_le3":{"cz":"≤3★","ukr":"≤3★","gb":"≤3★"},
+    "rv_breakdown":{"cz":"Podíl jednotlivých hvězdiček","ukr":"Частка кожної оцінки","gb":"Star share breakdown"},
+    "rv_breakdown_cap":{"cz":"Podíl recenzí v aktuálním výběru s každou hvězdičkou.","ukr":"Частка відгуків у поточному виборі з кожною оцінкою.","gb":"Share of the reviews in the current selection that gave each star rating."},
+    "rv_rate_note":{"cz":"Podíl pobytů s recenzí = recenze ÷ dokončené pobyty, pobyty s odjezdem {0} – {1}. Recenze obvykle přichází 14 dní po odjezdu, proto se páruje s odjezdem ≈ datum recenze − 14 dní; pozdější odjezdy jsou ještě ve 14denní lhůtě na recenzi.","ukr":"Частка перебувань з відгуком = відгуки ÷ завершені перебування, перебування з виїздом {0} – {1}. Відгук зазвичай надходить через 14 днів після виїзду, тому його зіставляють з виїздом ≈ дата відгуку − 14 днів; пізніші виїзди ще в межах 14 днів на відгук.","gb":"Review rate = reviews ÷ completed stays, for stays checked out {0} – {1}. Reviews usually arrive 14 days after checkout, so each review is matched to checkout ≈ review date − 14 days; later checkouts are still inside that 14-day window."},
+    "rv_rate_star":{"cz":"Filtr hvězdiček podíl pobytů s recenzí nemění.","ukr":"Фільтр оцінок не змінює частку перебувань з відгуком.","gb":"The star filter does not change the review rate."},
+    "rv_rate_house":{"cz":"E-maily s recenzemi domů (Lake House / Vavřinec, Podkozí, Dafni) jsou v archivu řídké, takže podíl u domů je podhodnocený.","ukr":"Листи з відгуками будинків (Lake House / Vavřinec, Podkozí, Dafni) в архіві рідкісні, тож частка для будинків занижена.","gb":"House review emails (Lake House / Vavřinec, Podkozi, Dafni) are sparse in the archive, so house review rates are understated."},
+    "rv_cov_rate":{"cz":"Podíl pobytů s recenzí: 695 ze 752 datovaných recenzí přišlo přesně 14 dní po odjezdu. Pobyty se počítají od 24. 4. 2023 (historie hodnocení začíná v květnu 2023) do 7. 12. 2026. Pobyty ve Vavřinci se počítají pod Lake House.","ukr":"Частка перебувань з відгуком: 695 із 752 датованих відгуків надійшли рівно через 14 днів після виїзду. Перебування враховуються з 24.04.2023 (історія оцінок починається в травні 2023) до 07.12.2026. Перебування у Vavřinec враховуються під Lake House.","gb":"Review rate: 695 of 752 dated reviews arrive exactly 14 days after checkout. Stays count from 24 Apr 2023 (rating history starts May 2023) to 7 Dec 2026. Vavřinec stays are counted under Lake House."},
+    "rv_c_rate":{"cz":"S recenzí","ukr":"З відгуком","gb":"Review rate"},
+    "rv_c_mix":{"cz":"Rozložení ★","ukr":"Розподіл ★","gb":"Star mix"},
+    "rv_c_isspct":{"cz":"Problémy %","ukr":"Проблеми %","gb":"Issues %"},
+    "rv_chart":{"cz":"Podíl hvězdiček v čase","ukr":"Частка оцінок у часі","gb":"Star shares over time"},
+    "rv_chart_cap":{"cz":"Recenze každého měsíce jako 100% skládaný sloupec podílů hvězdiček (levá osa) a vývoj průměrného hodnocení (pravá osa). Klepnutím na měsíc zobrazíte podíl každé hvězdičky a podíl pobytů s recenzí.","ukr":"Відгуки кожного місяця як 100% складений стовпчик часток оцінок (ліва вісь) і динаміка середньої оцінки (права вісь). Торкніться місяця, щоб побачити частку кожної оцінки та частку перебувань з відгуком.","gb":"Each month's reviews as a 100% stacked bar of star shares (left axis), with the average rating trend (right axis). Tap a month for each star's share and that month's review rate."},
     "rv_avgline":{"cz":"Průměrné hodnocení","ukr":"Середня оцінка","gb":"Average rating"},
     "rv_reviews_n":{"cz":"{0} recenzí","ukr":"{0} відгуків","gb":"{0} reviews"},
     "rv_cats":{"cz":"Problémy k řešení podle kategorie","ukr":"Проблеми для вирішення за категорією","gb":"Issues to work on by category"},
     "rv_cats_cap":{"cz":"Klepnutím na kategorii vyfiltrujete seznam níže; dalším klepnutím filtr zrušíte.","ukr":"Торкніться категорії, щоб відфільтрувати список нижче; торкніться ще раз, щоб скасувати.","gb":"Tap a category to filter the issues list below; tap it again to clear."},
     "rv_score":{"cz":"Přehled podle ubytování","ukr":"Огляд за житлом","gb":"Per-listing scorecard"},
-    "rv_score_cap":{"cz":"Počet recenzí, průměr a ≤4★ podle filtrů; problémy z recenzí s textem. Klepnutím na řádek vyfiltrujete ubytování.","ukr":"Кількість відгуків, середня оцінка та ≤4★ за фільтрами; проблеми з текстових відгуків. Торкніться рядка, щоб відфільтрувати житло.","gb":"Reviews, average and ≤4★ follow the filters; issues are from full-text reviews. Tap a row to filter that listing."},
+    "rv_score_cap":{"cz":"Podíly hvězdiček, průměr a podíl pobytů s recenzí podle filtrů ubytování a období; problémy % = nalezené problémy ÷ recenze (z recenzí s textem). Klepnutím na řádek vyfiltrujete ubytování.","ukr":"Частки оцінок, середня оцінка та частка перебувань з відгуком за фільтрами житла й періоду; проблеми % = знайдені проблеми ÷ відгуки (з текстових відгуків). Торкніться рядка, щоб відфільтрувати житло.","gb":"Star shares, average and review rate follow the listing and period filters; issues % = issues found ÷ reviews (issues from full-text reviews). Tap a row to filter that listing."},
     "rv_c_listing":{"cz":"Ubytování","ukr":"Житло","gb":"Listing"},
     "rv_c_reviews":{"cz":"Recenze","ukr":"Відгуки","gb":"Reviews"},
     "rv_c_avg":{"cz":"Průměr","ukr":"Середня","gb":"Avg"},
@@ -5406,13 +5443,27 @@ function parkDraft(code,force){
   const RV=()=>window.REVIEWS_DATA&&Array.isArray(window.REVIEWS_DATA.R)?window.REVIEWS_DATA:null;
   const lname=(D,i)=>{const n=(D.L[i]||[])[0]||"";return n==="Unknown listing"?T("rv_unknown"):n};
   const cname=(D,c)=>{const en=D.C[c];const k=CAT_EN.indexOf(en);return k>=0?T("rv_cat_"+k):(en||"")};
-  let UNIT="all",TIME="all",STAR="all",CAT=null,Q="",SORT="issues",LIMIT=PAGE,HOVER=null,OPENQ=new Set();
+  let UNIT="all",TIME="all",STAR="all",CAT=null,Q="",SORT="avg",LIMIT=PAGE,HOVER=null,OPENQ=new Set();
   const panel=document.createElement("div");panel.id="rv-panel";panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");document.body.appendChild(panel);
 
   function anchor(D){return (D.cov&&D.cov.last_date)||D.R.reduce((m,r)=>r[0]>m?r[0]:m,"")}
   function startOf(D){const a=anchor(D);if(TIME==="12m")return shift(a,-364);if(TIME==="apr")return "2026-04-01";if(TIME==="90d")return shift(a,-89);if(TIME==="30d")return shift(a,-29);return "0000"}
   function unitOk(D,li){const [n,t]=D.L[li]||["",""];if(UNIT==="all")return true;if(UNIT==="boats")return t==="houseboat";if(UNIT==="houses")return t==="house";return String(li)===UNIT}
   function starOk(s){if(STAR==="all")return true;if(STAR==="le4")return s<=4;return s===+STAR}
+  // t548u review rate: reviews / completed stays. A review is matched to checkout = review date - LAG days;
+  // stays count from RS to RC (later checkouts are still inside the 14-day review window). Star filter ignored.
+  function stayName(D,l){return l==="Vavrinec"?"Lake House":l}
+  function liOfName(D,n){return D.L.findIndex(l=>l[0]===n)}
+  function stayType(D,n){const i=liOfName(D,n);if(i>=0)return D.L[i][1];return (D.ST||{})[n]||"houseboat"}
+  function stayOk(D,n){if(UNIT==="all")return true;if(UNIT==="boats")return stayType(D,n)==="houseboat";if(UNIT==="houses")return stayType(D,n)==="house";const li=liOfName(D,n);return li>=0&&String(li)===UNIT}
+  function rateWindow(D){const lag=D.LAG||14,rs=D.RS||"2023-04-24",st=startOf(D);let from=st==="0000"?rs:shift(st,-lag);if(from<rs)from=rs;return {from,to:D.RC||"2026-12-07",lag}}
+  function rateData(D){
+    const W=rateWindow(D),stays=[],revs=[];
+    if(D.SD)for(const [day,m] of Object.entries(D.SD)){if(day<W.from||day>W.to)continue;for(const [l,c] of Object.entries(m)){const n=stayName(D,l);if(stayOk(D,n))stays.push([day,n,c])}}
+    for(const r of D.R){if(!unitOk(D,r[1]))continue;const co=shift(r[0],-W.lag);if(co>=W.from&&co<=W.to)revs.push(r)}
+    return {W,stays,revs,has:!!D.SD};
+  }
+  const rateOf=(rv,st)=>st?rv/st:null;
   function monthSeq(a,b){const out=[];let y=+a.slice(0,4),m=+a.slice(5,7);while(y<+b.slice(0,4)||(y===+b.slice(0,4)&&m<=+b.slice(5,7))){out.push(y+"-"+String(m).padStart(2,"0"));m++;if(m>12){m=1;y++}}return out}
 
   function compute(){
@@ -5421,22 +5472,33 @@ function parkDraft(code,force){
     const R=D.R.filter(r=>unitOk(D,r[1])&&r[0]>=st&&starOk(r[2]));
     const IB=D.I.filter(r=>unitOk(D,r[1])&&r[0]>=st&&starOk(r[2]));
     const n=R.length,avg=n?R.reduce((s,r)=>s+r[2],0)/n:null,five=n?R.filter(r=>r[2]===5).length/n:null;
+    const shares=[5,4,3,2,1].map(k=>n?R.filter(r=>r[2]===k).length/n:0);
+    const le3=n?R.filter(r=>r[2]<=3).length/n:null;
+    const RD=rateData(D);
+    const staysN=RD.stays.reduce((s,x)=>s+x[2],0);
+    const rate=RD.has?rateOf(RD.revs.length,staysN):null;
+    const housesInSel=UNIT==="all"||UNIT==="houses"||((D.L[+UNIT]||[])[1]==="house");
     const cc=D.C.map((_,i)=>IB.filter(r=>r[3]===i).length);
     // monthly (fill gaps)
     const mm=new Map();
     for(const r of R){const k=r[0].slice(0,7);let x=mm.get(k);if(!x){x={m:k,c:{5:0,4:0,3:0,2:0,1:0},n:0,s:0};mm.set(k,x)}x.c[r[2]]=(x.c[r[2]]||0)+1;x.n++;x.s+=r[2]}
     let monthly=[];
     if(mm.size){const ks=[...mm.keys()].sort();monthly=monthSeq(ks[0],ks[ks.length-1]).map(k=>{const x=mm.get(k);return x?{m:k,c:x.c,n:x.n,avg:x.s/x.n}:{m:k,c:{5:0,4:0,3:0,2:0,1:0},n:0,avg:null}})}
+    for(const x of monthly){const ms=RD.stays.filter(s=>shift(s[0],RD.W.lag).slice(0,7)===x.m).reduce((s,v)=>s+v[2],0);const mr=RD.revs.filter(r=>r[0].slice(0,7)===x.m).length;x.rate=RD.has?rateOf(mr,ms):null}
     // scorecard
     const byL=new Map();
-    for(const r of R){let x=byL.get(r[1]);if(!x){x={li:r[1],n:0,s:0,le4:0,iss:0,cats:{}};byL.set(r[1],x)}x.n++;x.s+=r[2];if(r[2]<=4)x.le4++}
-    for(const r of IB){let x=byL.get(r[1]);if(!x){x={li:r[1],n:0,s:0,le4:0,iss:0,cats:{}};byL.set(r[1],x)}x.iss++;x.cats[r[3]]=(x.cats[r[3]]||0)+1}
-    const score=[...byL.values()].map(x=>({...x,avg:x.n?x.s/x.n:null,top:Object.entries(x.cats).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>+e[0])}));
-    const cmp={issues:(a,b)=>b.iss-a.iss||b.n-a.n,low:(a,b)=>b.le4-a.le4||b.n-a.n,avg:(a,b)=>(a.avg??9)-(b.avg??9),reviews:(a,b)=>b.n-a.n,name:(a,b)=>lname(D,a.li).localeCompare(lname(D,b.li),loc())};
+    const mk=li=>({li,n:0,s:0,le4:0,iss:0,cats:{},st:{5:0,4:0,3:0,2:0,1:0},stays:0,rr:0});
+    for(const r of R){let x=byL.get(r[1]);if(!x){x=mk(r[1]);byL.set(r[1],x)}x.n++;x.s+=r[2];if(r[2]<=4)x.le4++;x.st[r[2]]=(x.st[r[2]]||0)+1}
+    for(const r of IB){let x=byL.get(r[1]);if(!x){x=mk(r[1]);byL.set(r[1],x)}x.iss++;x.cats[r[3]]=(x.cats[r[3]]||0)+1}
+    const byName=n=>{const li=liOfName(D,n);if(li<0)return null;let x=byL.get(li);if(!x){x=mk(li);byL.set(li,x)}return x};
+    for(const s of RD.stays){const x=byName(s[1]);if(x)x.stays+=s[2]}
+    for(const r of RD.revs){let x=byL.get(r[1]);if(!x){x=mk(r[1]);byL.set(r[1],x)}x.rr++}
+    const score=[...byL.values()].map(x=>({...x,avg:x.n?x.s/x.n:null,shares:[5,4,3,2,1].map(k=>x.n?(x.st[k]||0)/x.n:0),rate:RD.has?rateOf(x.rr,x.stays):null,isspct:x.n?x.iss/x.n:null,top:Object.entries(x.cats).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>+e[0])}));
+    const cmp={issues:(a,b)=>b.iss-a.iss||b.n-a.n,low:(a,b)=>(b.n?b.le4/b.n:-1)-(a.n?a.le4/a.n:-1)||b.iss-a.iss,avg:(a,b)=>(b.avg??-1)-(a.avg??-1)||(b.n?b.shares[0]:-1)-(a.n?a.shares[0]:-1),five:(a,b)=>(b.n?b.shares[0]:-1)-(a.n?a.shares[0]:-1)||(b.avg??0)-(a.avg??0),s4:(a,b)=>(b.n?b.shares[1]:-1)-(a.n?a.shares[1]:-1),s3:(a,b)=>(b.n?b.shares[2]:-1)-(a.n?a.shares[2]:-1),s2:(a,b)=>(b.n?b.shares[3]:-1)-(a.n?a.shares[3]:-1),s1:(a,b)=>(b.n?b.shares[4]:-1)-(a.n?a.shares[4]:-1),rate:(a,b)=>(b.rate??-1)-(a.rate??-1),reviews:(a,b)=>b.n-a.n,name:(a,b)=>lname(D,a.li).localeCompare(lname(D,b.li),loc())};
     score.sort(cmp[SORT]||cmp.issues);
     const needle=Q.trim().toLowerCase();
     const IL=IB.filter(r=>(CAT===null||r[3]===CAT)&&(!needle||(r[4]+" "+r[5]+" "+lname(D,r[1])+" "+cname(D,r[3])).toLowerCase().includes(needle))).slice().sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
-    return {D,R,IB,n,avg,five,cc,monthly,score,IL};
+    return {D,R,IB,n,avg,five,cc,monthly,score,IL,shares,le3,rate,RD,staysN,housesInSel};
   }
 
   function chart(G){
@@ -5444,16 +5506,15 @@ function parkDraft(code,force){
     const narrow=(panel.clientWidth||window.innerWidth)<560;
     const W=narrow?380:760,H=narrow?230:280,L=narrow?30:40,Rr=narrow?30:40,Tp=12,B=34;
     const iw=W-L-Rr,ih=H-Tp-B,bw=iw/M.length;
-    const mx=Math.max(1,...M.map(x=>x.n));const step=mx<=10?2:mx<=25?5:mx<=60?10:mx<=120?20:50;const nice=Math.ceil(mx/step)*step;
-    const yC=v=>Tp+ih-v/nice*ih, yA=v=>Tp+ih-(Math.max(1,Math.min(5,v))-1)/4*ih;
+    const yC=v=>Tp+ih-v*ih, yA=v=>Tp+ih-(Math.max(1,Math.min(5,v))-1)/4*ih;
     let s='<svg class="rv-svg" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(T("rv_chart"))+'" data-rv-chart data-l="'+L+'" data-bw="'+bw+'" data-w="'+W+'">';
-    for(let k=0;k<=4;k++){const v=nice*k/4,y=yC(v);s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="#E5E7EB"/>';
-      s+='<text x="'+(L-5)+'" y="'+(y+4)+'" text-anchor="end" font-size="'+(narrow?10:11)+'" fill="#6B7280">'+Math.round(v)+"</text>";
+    for(let k=0;k<=4;k++){const v=k/4,y=yC(v);s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="#E5E7EB"/>';
+      s+='<text x="'+(L-5)+'" y="'+(y+4)+'" text-anchor="end" font-size="'+(narrow?10:11)+'" fill="#6B7280">'+Math.round(v*100)+" %</text>";
       s+='<text x="'+(W-Rr+5)+'" y="'+(yA(1+k)+4)+'" font-size="'+(narrow?10:11)+'" fill="'+LINE+'">'+(1+k)+"★</text>"}
     const every=Math.max(1,Math.ceil(M.length/(narrow?6:12)));
     M.forEach((x,i)=>{const x0=L+bw*i+bw*0.15,w=bw*0.7;let acc=0;
       s+='<g opacity="'+(HOVER===null||HOVER===i?1:.5)+'" data-rv-m="'+i+'">';
-      for(const k of [5,4,3,2,1]){const c=x.c[k]||0;if(!c)continue;const y1=yC(acc+c),y0=yC(acc);acc+=c;s+='<rect x="'+x0.toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(0,y0-y1).toFixed(1)+'" fill="'+STAR_COLORS[k]+'"/>'}
+      for(const k of [5,4,3,2,1]){const c=x.n?(x.c[k]||0)/x.n:0;if(!c)continue;const y1=yC(acc+c),y0=yC(acc);acc+=c;s+='<rect x="'+x0.toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(0,y0-y1).toFixed(1)+'" fill="'+STAR_COLORS[k]+'"/>'}
       s+='<rect x="'+(L+bw*i).toFixed(1)+'" y="'+Tp+'" width="'+bw.toFixed(1)+'" height="'+ih+'" fill="transparent"/>';
       if(i%every===0||i===M.length-1)s+='<text x="'+(x0+w/2).toFixed(1)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="'+(narrow?10:11)+'" fill="#374151">'+esc(mLab(x.m,true))+"</text>";
       s+="</g>"});
@@ -5462,7 +5523,7 @@ function parkDraft(code,force){
     s+='<path d="'+d+'" fill="none" stroke="'+LINE+'" stroke-width="2.2" stroke-linejoin="round"/>'+pts+"</svg>";
     s+='<div class="rv-leg">'+[5,4,3,2,1].map(k=>'<span><i style="background:'+STAR_COLORS[k]+'"></i>'+k+"★</span>").join("")+'<span><i class="rv-ln" style="background:'+LINE+'"></i>'+esc(T("rv_avgline"))+"</span></div>";
     const h=HOVER!==null?M[HOVER]:null;
-    s+='<div class="rv-tip" data-rv-tip>'+(h?esc(mLab(h.m)+" "+h.m.slice(0,4)+": "+T("rv_reviews_n",nf(h.n))+" · "+T("rv_avg")+" "+f2(h.avg)+"★ · "+[5,4,3,2,1].map(k=>k+"★ "+(h.c[k]||0)).join(" · ")):"")+"</div>";
+    s+='<div class="rv-tip" data-rv-tip>'+(h?esc(mLab(h.m)+" "+h.m.slice(0,4)+": "+T("rv_avg")+" "+f2(h.avg)+"★ · "+[5,4,3,2,1].map(k=>k+"★ "+(h.n?pc((h.c[k]||0)/h.n):"–")).join(" · ")+(h.rate!=null?" · "+T("rv_rate")+" "+pc(h.rate):"")):"")+"</div>";
     return s;
   }
 
@@ -5477,14 +5538,20 @@ function parkDraft(code,force){
     // overall summary (unfiltered)
     const all=D.R,an=all.length,aavg=an?all.reduce((s,r)=>s+r[2],0)/an:null,afive=an?all.filter(r=>r[2]===5).length/an:null;
     const ftDates=D.I.map(r=>r[0]).sort();
-    const summary=T("rv_sum",nf(an),dLab(cov.first_date||""),dLab(cov.last_date||""),f2(aavg),pc(afive),nf(D.I.length),nf(cov.full_text_reviews||new Set(D.I.map(r=>r[6])).size),dLab(ftDates[0]||""),dLab(ftDates[ftDates.length-1]||""));
+    const allRD=(()=>{const save=UNIT;UNIT="all";const x=rateData(D);UNIT=save;return x})();
+    const allRate=allRD.has?rateOf(allRD.revs.length,allRD.stays.reduce((s,x)=>s+x[2],0)):null;
+    const summary=T("rv_sum",nf(an),dLab(cov.first_date||""),dLab(cov.last_date||""),f2(aavg),pc(afive),nf(D.I.length),nf(cov.full_text_reviews||new Set(D.I.map(r=>r[6])).size),dLab(ftDates[0]||""),dLab(ftDates[ftDates.length-1]||""),pc(allRate));
     const topI=G.IB.length?G.cc.indexOf(Math.max(...G.cc)):-1;
     const kpis='<div class="rv-cards">'
-      +'<div class="rv-card"><div class="rv-k">'+esc(T("rv_total"))+'</div><div class="rv-v">'+nf(G.n)+'</div><div class="rv-s">'+esc(T("rv_insel"))+"</div></div>"
-      +'<div class="rv-card"><div class="rv-k">'+esc(T("rv_avg"))+'</div><div class="rv-v">'+(G.n?f2(G.avg)+"★":"–")+"</div></div>"
-      +'<div class="rv-card"><div class="rv-k">'+esc(T("rv_five"))+'</div><div class="rv-v">'+pc(G.five)+"</div></div>"
+      +'<div class="rv-card"><div class="rv-k">'+esc(T("rv_avg"))+'</div><div class="rv-v">'+(G.n?f2(G.avg)+"★":"–")+'</div><div class="rv-s">'+esc(T("rv_insel"))+"</div></div>"
+      +'<div class="rv-card"><div class="rv-k">'+esc(T("rv_rate"))+'</div><div class="rv-v">'+pc(G.rate)+'</div><div class="rv-s">'+esc(T("rv_rate_d"))+"</div></div>"
+      +'<div class="rv-card"><div class="rv-k">5★</div><div class="rv-v">'+pc(G.n?G.shares[0]:null)+'</div><div class="rv-s">'+esc(T("rv_share_of"))+"</div></div>"
       +'<div class="rv-card"><div class="rv-k">'+esc(T("rv_issues"))+'</div><div class="rv-v">'+nf(G.IB.length)+'</div><div class="rv-s">'+esc(T("rv_issues_d"))+"</div></div>"
       +'<div class="rv-card rv-wide"><div class="rv-k">'+esc(T("rv_top"))+'</div><div class="rv-v rv-small">'+(topI>=0?esc(cname(D,topI))+" ("+G.cc[topI]+")":"–")+"</div></div></div>";
+    const shareBar=(sh,cls)=>'<div class="rv-sb'+(cls?" "+cls:"")+'" role="img" aria-label="'+esc([5,4,3,2,1].map((k,i)=>k+"★ "+pc(sh[i])).join(", "))+'">'+sh.map((v,i)=>v>0?'<i style="width:'+(v*100).toFixed(2)+'%;background:'+STAR_COLORS[[5,4,3,2,1][i]]+'"></i>':"").join("")+"</div>";
+    const breakdown=G.n?'<div class="rv-share"><div class="rv-share-h">'+esc(T("rv_breakdown"))+" · "+esc(T("rv_breakdown_cap"))+"</div>"+shareBar(G.shares)
+      +'<div class="rv-sl">'+[5,4,3,2,1].map((k,i)=>'<div><span><i style="background:'+STAR_COLORS[k]+'"></i>'+k+'★</span><b>'+pc(G.shares[i])+"</b></div>").join("")+"</div></div>":"";
+    const rateNote='<p class="rv-note">'+esc(T("rv_rate_note",dLab(G.RD.W.from),dLab(G.RD.W.to)))+(STAR!=="all"?" "+esc(T("rv_rate_star")):"")+(G.housesInSel?" "+esc(T("rv_rate_house")):"")+"</p>";
     const opt=(v,l,cur)=>'<option value="'+esc(v)+'"'+(String(cur)===String(v)?" selected":"")+">"+esc(l)+"</option>";
     const names=D.L.map((l,i)=>[i,lname(D,i)]).filter(([i])=>D.L[i][0]!=="Unknown listing").sort((a,b)=>a[1].localeCompare(b[1],loc()));
     const unk=D.L.findIndex(l=>l[0]==="Unknown listing");
@@ -5498,8 +5565,12 @@ function parkDraft(code,force){
     const mxC=Math.max(1,...order.map(x=>x.n));
     const cats='<div class="rv-sec"><h3>'+esc(T("rv_cats"))+'</h3><p class="rv-cap">'+esc(T("rv_cats_cap"))+'</p>'+(order.length?'<div class="rv-cats">'+order.map(x=>{const on=CAT===x.i;return '<button type="button" class="rv-cat'+(CAT!==null&&!on?" rv-dim":"")+'" data-rv-cat="'+x.i+'" aria-pressed="'+on+'"><span class="rv-cn">'+esc(cname(D,x.i))+'</span><span class="rv-cb"><i style="width:'+(x.n/mxC*100).toFixed(1)+'%"></i></span><span class="rv-cc">'+x.n+"</span></button>"}).join("")+"</div>":'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
     const th=(k,l)=>'<th data-rv-sort="'+k+'"'+(SORT===k?' aria-sort="descending"':"")+">"+esc(l)+(SORT===k?" ▾":"")+"</th>";
-    const score='<div class="rv-sec"><h3>'+esc(T("rv_score"))+'</h3><p class="rv-cap">'+esc(T("rv_score_cap"))+'</p>'+(G.score.length?'<div class="rv-tw"><table class="rv-t"><thead><tr>'+th("name",T("rv_c_listing"))+th("reviews",T("rv_c_reviews"))+th("avg",T("rv_c_avg"))+th("low",T("rv_c_le4"))+th("issues",T("rv_c_issues"))+'<th>'+esc(T("rv_c_top"))+"</th></tr></thead><tbody>"
-      +G.score.map(x=>'<tr class="rv-lr'+(String(x.li)===UNIT?" rv-on":"")+'" data-rv-lrow="'+x.li+'"><td>'+esc(lname(D,x.li))+"</td><td>"+nf(x.n)+"</td><td>"+(x.n?f2(x.avg):"–")+"</td><td>"+nf(x.le4)+"</td><td>"+nf(x.iss)+'</td><td class="rv-top">'+esc(x.top.map(c=>cname(D,c)).join(", "))+"</td></tr>").join("")+"</tbody></table></div>":'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
+    const score='<div class="rv-sec"><h3>'+esc(T("rv_score"))+'</h3><p class="rv-cap">'+esc(T("rv_score_cap"))+'</p>'+(G.score.length?'<div class="rv-tw"><table class="rv-t"><thead><tr>'+th("name",T("rv_c_listing"))+th("avg",T("rv_c_avg"))+'<th class="rv-mix">'+esc(T("rv_c_mix"))+"</th>"+[5,4,3,2,1].map(k=>th(k===5?"five":"s"+k,k+"★")).join("")+th("rate",T("rv_c_rate"))+th("issues",T("rv_c_isspct"))+'<th>'+esc(T("rv_c_top"))+"</th></tr></thead><tbody>"
+      +G.score.map(x=>'<tr class="rv-lr'+(String(x.li)===UNIT?" rv-on":"")+'" data-rv-lrow="'+x.li+'"><td>'+esc(lname(D,x.li))+"</td><td>"+(x.n?f2(x.avg):"–")+'</td><td class="rv-mix">'+shareBar(x.n?x.shares:[0,0,0,0,0],"rv-sb-sm")+"</td>"+x.shares.map(v=>"<td>"+(x.n?pc(v):"–")+"</td>").join("")+"<td>"+pc(x.rate)+"</td><td>"+pc(x.isspct)+'</td><td class="rv-top">'+esc(x.top.map(c=>cname(D,c)).join(", "))+"</td></tr>").join("")+"</tbody></table></div>"+'<div class="rv-msort"><label>'+esc(T("rv_sort"))+' <select data-rv-sortsel>'+[["avg",T("rv_c_avg")],["five","5★ %"],["rate",T("rv_c_rate")],["low","≤4★ %"],["issues",T("rv_c_issues")],["name",T("rv_c_listing")]].map(function(o){return opt(o[0],o[1],SORT)}).join("")+"</select></label></div>"
+      +'<div class="rv-mcards">'+G.score.map(x=>'<div class="rv-mc'+(String(x.li)===UNIT?" rv-on":"")+'" data-rv-lrow="'+x.li+'"><div class="rv-mc-h"><b>'+esc(lname(D,x.li))+"</b></div>"
+      +'<div class="rv-mc-m"><span><i>'+esc(T("rv_c_avg"))+"</i> "+(x.n?f2(x.avg)+"★":"–")+'</span><span><i>'+esc(T("rv_c_rate"))+"</i> "+pc(x.rate)+'</span><span><i>'+esc(T("rv_c_isspct"))+"</i> "+pc(x.isspct)+"</span></div>"
+      +shareBar(x.n?x.shares:[0,0,0,0,0],"rv-sb-sm")+'<div class="rv-mc-s">'+x.shares.map((v,i)=>"<span><i>"+[5,4,3,2,1][i]+"★</i>"+(x.n?pc(v):"–")+"</span>").join("")+"</div></div>").join("")+"</div>"
+      :'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
     const shown=G.IL.slice(0,LIMIT);
     const list='<div class="rv-sec"><div class="rv-lh"><h3>'+esc(T("rv_list"))+'</h3><div class="rv-filters"><input type="search" data-rv-q value="'+esc(Q)+'" placeholder="'+esc(T("rv_search_ph"))+'" aria-label="'+esc(T("rv_search"))+'" autocomplete="off">'+(CAT!==null?'<button type="button" class="rv-lnk" data-rv-allcats>'+esc(T("rv_allcats"))+"</button>":"")+"</div></div>"
       +'<p class="rv-cap">'+(CAT!==null?esc(cname(D,CAT))+" · ":"")+esc(T("rv_newest",nf(G.IL.length)))+"</p>"
@@ -5507,8 +5578,8 @@ function parkDraft(code,force){
         +'<div class="rv-is">'+esc(r[4])+"</div>"+(r[5]?'<button type="button" class="rv-q'+(open?"":" rv-clamp")+'" data-rv-quote="'+esc(key)+'" aria-expanded="'+open+'" title="'+esc(T("rv_quote_more"))+'">“'+esc(r[5])+"”</button>":"")+"</div>"}).join("")+"</div>"
         +(G.IL.length>LIMIT?'<button type="button" class="rv-more" data-rv-more>'+esc(T("rv_more",nf(G.IL.length-LIMIT)))+"</button>":""):'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
     const covH='<div class="rv-cov"><b>'+esc(T("rv_cov"))+"</b><span>"+esc(T("rv_cov1",dLab(cov.first_date||""),dLab(cov.last_date||""),nf(cov.total_reviews||an),nf(cov.full_text_reviews||0),nf(cov.rating_only_reviews||0)))+"</span><span>"+esc(T("rv_cov2",dLab(ftDates[0]||""),dLab(ftDates[ftDates.length-1]||""),nf(D.I.length),nf(new Set(D.I.map(r=>r[6])).size)))+"</span>"
-      +(cov.truncated_public?'<span>'+esc(T("rv_cov3",nf(cov.truncated_public)))+"</span>":"")+'<span>'+esc(T("rv_cov4",nf(cov.unknown_listing||0)))+"</span></div>";
-    panel.innerHTML='<div class="rv-wrap">'+head+'<p class="rv-sum">'+esc(summary)+"</p>"+kpis+filters+ch+cats+score+list+covH+"</div>";
+      +(cov.truncated_public?'<span>'+esc(T("rv_cov3",nf(cov.truncated_public)))+"</span>":"")+'<span>'+esc(T("rv_cov4",nf(cov.unknown_listing||0)))+"</span>"+'<span>'+esc(T("rv_cov_rate"))+"</span>"+'<span>'+esc(T("rv_rate_house"))+"</span></div>";
+    panel.innerHTML='<div class="rv-wrap">'+head+'<p class="rv-sum">'+esc(summary)+"</p>"+kpis+breakdown+rateNote+filters+ch+cats+score+list+covH+"</div>";
     panel.scrollTop=scTop;
     if(hadFocus){const q=panel.querySelector("[data-rv-q]");if(q){q.focus();try{q.setSelectionRange(caret,caret)}catch(_){}}}
   }
@@ -5530,7 +5601,7 @@ function parkDraft(code,force){
     if(x.dataset.rvQuote!=null){const k=x.dataset.rvQuote;OPENQ.has(k)?OPENQ.delete(k):OPENQ.add(k);return render()}
     if(x.hasAttribute("data-rv-more")){LIMIT+=60;return render()}
   });
-  panel.addEventListener("change",e=>{const x=e.target;if(x.matches("[data-rv-unit]")){UNIT=x.value;LIMIT=PAGE;HOVER=null;render()}else if(x.matches("[data-rv-star]")){STAR=x.value;LIMIT=PAGE;HOVER=null;render()}});
+  panel.addEventListener("change",e=>{const x=e.target;if(x.matches("[data-rv-sortsel]")){SORT=x.value;return render()}if(x.matches("[data-rv-unit]")){UNIT=x.value;LIMIT=PAGE;HOVER=null;render()}else if(x.matches("[data-rv-star]")){STAR=x.value;LIMIT=PAGE;HOVER=null;render()}});
   panel.addEventListener("input",e=>{const x=e.target;if(x.matches("[data-rv-q]")){Q=x.value;LIMIT=PAGE;render()}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){e.stopPropagation();close_()}});
   let rT=null;window.addEventListener("resize",()=>{if(panel.hidden)return;clearTimeout(rT);rT=setTimeout(render,150)});
