@@ -451,6 +451,13 @@ button.ms-smsb{align-self:flex-start;border:1.5px solid #059669!important;backgr
 #park-panel.tucked #park-tuck{display:flex}
 #park-panel.tucked #park-body{display:none}
 #park-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 10px 10px}
+/* t547u: day panels showing a date before today (Prague) get a light gray background */
+#park-panel.is-past-day{background:#E5E7EB}
+#park-panel.is-past-day #park-fullbar{background:#DDE0E4}
+#park-panel.is-past-day #park-handle{background:#E5E7EB}
+.uk-col.is-past-day{background:#E5E7EB;border-radius:6px}
+.wp-day.is-past-day{background:#E5E7EB;border-color:#D1D5DB}
+#wp-panel.other .wp-day.is-past-day{background:#E5E7EB}
 .sheet-grab i{display:block;width:40px;height:5px;border-radius:3px;background:#C3C8CF}
 /* t176u: the ÚKLIDY swipe line – clearly visible; up = cleaning full screen on top, down (when on top) = back */
 #uk-handle .sheet-grab i{width:56px;height:6px;background:#8B939E;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
@@ -2298,7 +2305,7 @@ let UK_TODAY_N=null;
     const [wd,dm]=label.split(" ");
     const compact=`<div class="uk-cmp" data-uk-compact="${iso}"><span class="d">${esc(wd)}</span>${cmp(outs,"out",offToday===0)}<span class="d">${esc(dm)}</span>${cmp(inns,"in",offToday===0)}</div>`;
     if(offToday===0) UK_TODAY_N=[outs.length,inns.length];
-    html+=`<div class="uk-col${focus?"":" muted"}"${offToday===0?" data-ukday0":""}>${mark}${nowUk}${compact}<div class="uk-h" title="${esc(label+" · "+iso)}">${esc(label)}</div><div class="uk-list">`;
+    html+=`<div class="uk-col${focus?"":" muted"}${offToday<0?" is-past-day":""}"${offToday===0?" data-ukday0":""}>${mark}${nowUk}${compact}<div class="uk-h" title="${esc(label+" · "+iso)}">${esc(label)}</div><div class="uk-list">`;
     html+=`<div class="uk-sec out"><div class="uk-sub">${T("out")}</div>`;
     html+= outs.length? outs.map(it=>row(it,turnSet.has(it.listing),offToday===0)).join("") : `<div class="uk-empty">—</div>`;
     html+=`</div><div class="uk-rule"></div><div class="uk-sec in"><div class="uk-sub">${T("in")}</div>`;
@@ -2435,7 +2442,7 @@ const WP=(function(){
       const extra=wpNotesForDay(iso,[...outs,...inns].map(x=>x.listing));
       if(!outs.length&&!inns.length&&!extra.length)return "";
       const vOut=wpVert(outs.length,inns.length),vIn=wpVert(inns.length,outs.length);
-      return `<section class="wp-day" data-wp-day="${esc(iso)}"><div class="wp-date">${esc(fmtDay(iso))}</div><div class="wp-cols">${side(outs,"out",vOut)}${side(inns,"in",vIn)}</div>${extra.length?`<div class="wp-day-notes">${extra.map(n=>`<span class="wp-chip"><span class="n">${esc(wpShort(n.listing))}</span> <span class="wp-note">${esc(n.note)}</span></span>`).join(" ")}</div>`:""}</section>`;
+      return `<section class="wp-day${iso<todayIso()?" is-past-day":""}" data-wp-day="${esc(iso)}"><div class="wp-date">${esc(fmtDay(iso))}</div><div class="wp-cols">${side(outs,"out",vOut)}${side(inns,"in",vIn)}</div>${extra.length?`<div class="wp-day-notes">${extra.map(n=>`<span class="wp-chip"><span class="n">${esc(wpShort(n.listing))}</span> <span class="wp-note">${esc(n.note)}</span></span>`).join(" ")}</div>`:""}</section>`;
     }).join("");
   };
   const setOpen=on=>{
@@ -2904,6 +2911,8 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
       `<div class="pnote" style="color:#6B7280">${day?T("note_day",day):mode==="tonight"?T("note_tonight",info.today):T("note_now",info.hhmm)} · ${T("note_plates")}</div>`+
       `<div class="pstays">${n?parkDaysHead():""}${n?list.map((x,i)=>{const pk=parkKind(x,day||pragueParts().ymd,pragueParts());return `<div class="pstay${i>=SPOTS?" ov":""} p-${pk.kind}" data-park-stay="${esc(x.code)}" data-park-kind="${pk.kind}"><span class="no">${i<SPOTS?i+1:"+"}</span><span class="ls">${esc(x.listing)}</span><span class="gs">${esc(x.guest)}${ckdDot(x.code)}${histAlertDot(x.code)}</span><span class="pl" style="font-family:${PMONO}">${CARF("#111827",12)}${esc(x.plate.toUpperCase())}</span>${prog(x)}<span class="pdep">${pk.kind==="leave"?esc(pk.dep):""}</span></div>`}).join(""):`<div class="pnote">${T("no_cars")}</div>`}</div>`+parkExtra(all);
     if(typeof setFullTitle==="function") setFullTitle();
+    // t547u: light gray background when the shown night is before today (Prague)
+    {const past=cur<pragueParts().ymd;panel.classList.toggle("is-past-day",past);panel.dataset.pastDay=past?"1":"0"}
     placeParkNow();
   }
   // bottom sheet: P button / capsule / P cell open it expanded; the handle drags or tucks it (tucked = title + N/12 · %); P button closes
