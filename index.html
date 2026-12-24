@@ -966,6 +966,40 @@ body.rv-open{overflow:hidden}
 .rv-sl span i{display:inline-block;width:9px;height:9px;border-radius:2px}
 .rv-sl b{font-size:18px;font-variant-numeric:tabular-nums}
 .rv-t td.rv-mix{min-width:80px}
+/* t549u: listing name -> Tasks / To-Do view */
+.rv-name{border:0;background:none;padding:0;font:inherit;font-weight:600;color:#1D4ED8;cursor:pointer;text-align:left;display:inline-flex;align-items:baseline;gap:5px;max-width:100%;flex-wrap:wrap}
+.rv-name:hover b,.rv-name:focus-visible b{text-decoration:underline}
+.rv-name .rv-go{font-weight:500;font-size:11.5px;color:#2563EB;white-space:nowrap;opacity:.85}
+.rv-mc-h .rv-name b{font-size:14.5px}
+.rv-t td .rv-name{font-size:13px}
+.rv-tk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0 6px}
+.rv-tk-back{border:1px solid #D1D5DB;background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;color:#111827}
+.rv-tk-head h2{font-size:19px;margin:0;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.rv-tk-sw{margin-left:auto}
+.rv-tk-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#374151;font-variant-numeric:tabular-nums;padding-bottom:8px;border-bottom:1px solid #E5E7EB}
+.rv-tk-meta i{font-style:normal;color:#6B7280}
+.rv-tk-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 2px;font-size:12.5px;color:#374151}
+.rv-tk-tools label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.rv-tk-sec{margin-top:12px}
+.rv-tk-sec h3{font-size:15px;margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rv-tk-sec h3 .rv-cnt{font-weight:500;color:#6B7280;font-size:12.5px}
+.rv-tk-tier{font-size:13.5px;font-weight:700;margin:10px 0 2px;display:flex;align-items:center;gap:6px}
+.rv-badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;line-height:1.6}
+.rv-badge.rv-sup{background:#B91C1C;color:#fff}
+.rv-badge.rv-s1{background:#FEE2E2;color:#991B1B}.rv-badge.rv-s2{background:#FFEDD5;color:#9A3412}.rv-badge.rv-s3{background:#FEF9C3;color:#854D0E}.rv-badge.rv-s4{background:#ECFCCB;color:#3F6212}.rv-badge.rv-s5{background:#DCFCE7;color:#166534}
+.rv-task{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 6px;padding:9px 0;border-bottom:1px solid #F3F4F6}
+.rv-task.rv-sup{background:#FEF2F2;border-left:4px solid #B91C1C;padding-left:6px;border-radius:6px;margin:4px 0}
+.rv-task.rv-done .rv-tt{text-decoration:line-through;color:#6B7280}
+.rv-task input[type=checkbox]{width:19px;height:19px;margin:2px 0 0;accent-color:#B91C1C;cursor:pointer}
+.rv-tb{min-width:0}
+.rv-th{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px}
+.rv-tt{font-size:14.5px;font-weight:600;color:#111827;overflow-wrap:anywhere}
+.rv-tm{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:#6B7280;margin-top:2px}
+.rv-task details{margin-top:4px}
+.rv-task summary{cursor:pointer;font-size:12.5px;color:#2563EB}
+.rv-tq{padding:4px 0 2px 0;display:flex;flex-direction:column;gap:6px}
+.rv-tq .rv-it{padding:4px 0}
+.rv-done-h{margin-top:16px}
 /* t548u mobile scorecard: stacked cards below 640px, no sideways scroll */
 .rv-mcards{display:none}
 .rv-mc{border-bottom:1px solid #F3F4F6;padding:8px 2px;cursor:pointer}.rv-mc.rv-on{background:#EFF6FF}
@@ -5527,11 +5561,251 @@ function parkDraft(code,force){
     return s;
   }
 
+
+  // ===== t549u: per-listing Tasks / To-Do from review issues =====
+
+// t549u: per-listing to-do grouping. Issues: {date, listing, star, cat (English category), summary, excerpt, id}
+// Each issue is classified inside its own category by keyword rules (first match wins), so broad categories
+// split into concrete recurring items (hot water vs heating, toilet seat vs shower, towels smell vs cleaning...).
+var TODO_TITLES = {
+  towels_smell: ["Replace or re-wash musty / smelly towels", "Vyměnit nebo znovu vyprat zatuchlé / zapáchající ručníky", "Замінити або перепрати затхлі рушники із запахом"],
+  smell: ["Find and fix the smell", "Najít a odstranit zápach", "Знайти й усунути запах"],
+  damp_mold: ["Fix damp, mould or water coming in", "Opravit vlhkost, plíseň nebo zatékání", "Усунути вогкість, плісняву або протікання"],
+  pests: ["Deal with insects / pests (ants, spiders, wasps, mosquitoes)", "Vyřešit hmyz / škůdce (mravenci, pavouci, vosy, komáři)", "Розібратися з комахами / шкідниками (мурахи, павуки, оси, комарі)"],
+  cleanliness: ["Improve cleaning (dust, left items, bins, cobwebs)", "Zlepšit úklid (prach, zapomenuté věci, koše, pavučiny)", "Покращити прибирання (пил, забуті речі, смітники, павутиння)"],
+  toilet_seat: ["Fix / tighten the loose toilet seat or toilet", "Opravit / utáhnout uvolněné prkénko nebo toaletu", "Полагодити / закріпити розхитане сидіння або унітаз"],
+  toilet_function: ["Fix the toilet (flush, drain, leaks, clogs, septic)", "Opravit toaletu (splachování, odtok, úniky, ucpání, septik)", "Полагодити туалет (змив, злив, протікання, засмічення, септик)"],
+  shower: ["Fix the shower (drain, pressure, leaks, doors, curtain)", "Opravit sprchu (odtok, tlak, úniky, dveře, závěs)", "Полагодити душ (злив, тиск, протікання, двері, шторка)"],
+  leaks: ["Fix leaks / drainage (sink, windows, water)", "Opravit úniky / odtoky (dřez, okna, voda)", "Усунути протікання / проблеми зі зливом (мийка, вікна, вода)"],
+  ac_hot: ["Improve cooling: AC / heat upstairs", "Zlepšit chlazení: klimatizace / horko nahoře", "Покращити охолодження: кондиціонер / спека нагорі"],
+  heating: ["Fix heating / cold", "Opravit topení / chlad", "Полагодити опалення / холод"],
+  wifi: ["Improve WiFi / internet", "Zlepšit WiFi / internet", "Покращити WiFi / інтернет"],
+  power: ["Fix power cuts / sockets / electrical", "Opravit výpadky proudu / zásuvky / elektřinu", "Усунути відключення електрики / розетки / електрику"],
+  lights: ["Fix lights / lamps / switches", "Opravit světla / lampy / vypínače", "Полагодити світло / лампи / вимикачі"],
+  tv_tech: ["Fix TV / streaming / remotes / batteries", "Opravit TV / streamování / ovladače / baterie", "Полагодити ТБ / стримінг / пульти / батарейки"],
+  appliances: ["Repair appliances (iron, fan, fridge…)", "Opravit spotřebiče (žehlička, ventilátor, lednice…)", "Полагодити прилади (праска, вентилятор, холодильник…)"],
+  bed_creak: ["Fix creaking / loose / wobbly bed", "Opravit vrzající / uvolněnou / viklavou postel", "Полагодити скрипуче / розхитане ліжко"],
+  mattress: ["Replace or improve thin / hard / uncomfortable bed or mattress", "Vyměnit nebo zlepšit tenkou / tvrdou / nepohodlnou postel či matraci", "Замінити або покращити тонкий / твердий / незручний матрац чи ліжко"],
+  bedding: ["Replace worn bedding / linen / pillows", "Vyměnit opotřebované povlečení / polštáře", "Замінити зношену постіль / подушки"],
+  tilt: ["Level the boat / fix mooring, rocking or tilt", "Vyrovnat loď / opravit uvázání, houpání nebo náklon", "Вирівняти човен / полагодити швартування, хитання або нахил"],
+  doors_locks: ["Fix doors / locks / keys", "Opravit dveře / zámky / klíče", "Полагодити двері / замки / ключі"],
+  stairs_ladder: ["Make stairs / ladder safer (handrail, steps, ladder hole)", "Zabezpečit schody / žebřík (madlo, stupně, otvor žebříku)", "Зробити сходи / драбину безпечнішими (поручень, сходинки, отвір)"],
+  repairs: ["Repair worn / broken parts and furniture", "Opravit opotřebované / rozbité části a nábytek", "Полагодити зношені / зламані частини та меблі"],
+  parking: ["Clarify parking (spaces, signs, instructions)", "Upřesnit parkování (místa, značení, pokyny)", "Уточнити паркування (місця, позначення, інструкції)"],
+  directions: ["Improve directions / finding the boat / arrival info", "Zlepšit cestu / hledání lodi / informace k příjezdu", "Покращити дорогу / пошук човна / інформацію про приїзд"],
+  communication: ["Improve communication / replies / tone of messages", "Zlepšit komunikaci / odpovědi / tón zpráv", "Покращити спілкування / відповіді / тон повідомлень"],
+  instructions: ["Add / clarify guest instructions (waste, checkout, heating, check-in)", "Doplnit / upřesnit pokyny pro hosty (odpad, odjezd, topení, příjezd)", "Додати / уточнити інструкції для гостей (сміття, виїзд, опалення, заселення)"],
+  size: ["Update listing: size / capacity expectations", "Upravit nabídku: očekávání ohledně velikosti / kapacity", "Оновити оголошення: очікування щодо розміру / місткості"],
+  listing_accuracy: ["Correct listing description / photos", "Opravit popis / fotky nabídky", "Виправити опис / фото оголошення"],
+  privacy: ["Add privacy screens / covers between boats", "Doplnit zástěny / zakrytí pro soukromí mezi loděmi", "Додати перегородки / закриття для приватності між човнами"],
+  curtains: ["Add / improve curtains, blinds or blackout", "Doplnit / zlepšit závěsy, rolety nebo zatemnění", "Додати / покращити штори, жалюзі або затемнення"],
+  noise: ["Reduce noise", "Omezit hluk", "Зменшити шум"],
+  water_drink: ["Provide drinking water / say tap water isn't drinkable", "Poskytnout pitnou vodu / upozornit, že voda z kohoutku není pitná", "Надати питну воду / попередити, що вода з крана не питна"],
+  hooks: ["Add hooks / hangers / storage", "Doplnit háčky / ramínka / úložný prostor", "Додати гачки / вішалки / місце для зберігання"],
+  towels: ["Provide more towels / bath mats / towel drying", "Přidat ručníky / koupelnové předložky / sušení ručníků", "Додати рушники / килимки / сушіння рушників"],
+  terrace: ["Improve terrace / outdoor seating (parasol, shade, chairs)", "Zlepšit terasu / venkovní sezení (slunečník, stín, židle)", "Покращити терасу / місця надворі (парасолька, тінь, стільці)"],
+  coffee: ["Fix / improve coffee machine, toaster or kettle", "Opravit / zlepšit kávovar, toustovač nebo konvici", "Полагодити / покращити кавоварку, тостер або чайник"],
+  kitchen: ["Improve kitchen equipment (pots, pans, knives, utensils)", "Zlepšit vybavení kuchyně (hrnce, pánve, nože, náčiní)", "Покращити кухонне оснащення (каструлі, сковорідки, ножі, приладдя)"],
+  amenities: ["Add requested amenities / supplies", "Doplnit požadované vybavení / potřeby", "Додати потрібне оснащення / приладдя"],
+  other: ["Other issue", "Jiný problém", "Інша проблема"]
+};
+// rules per category: [topic, regex]; first match wins; last entry without regex = default
+var TODO_RULES = {
+  "Kitchen, Towels & Amenities": [
+    ["water_drink", /water|wasser/i],
+    ["hooks", /hook|hanger|hang|storage|rack|luggage|shelf|holder/i],
+    ["towels", /towel|washcloth|bath mat|handtuch/i],
+    ["terrace", /terrace|terras|deck|parasol|umbrella|shade|awning|lounger|chair|cushion|outdoor|balcon/i],
+    ["coffee", /coffee|toaster|kettle|milk jug|filter/i],
+    ["kitchen", /kitchen|pot|pan\b|pans|knife|knives|plate|sieve|strainer|colander|fridge|microwave|bowl|cutting board|cook/i],
+    ["amenities", null]
+  ],
+  "Privacy, Curtains & Noise": [
+    ["curtains", /curtain|blind|rollo|plissee|darken|daylight|blackout|motion sensor|morning sun|cover the|zasłon/i],
+    ["privacy", /priv|close together|close to|neighbouring|next boat|window|camera|screen/i],
+    ["noise", null]
+  ],
+  "Smell, Damp & Cleanliness": [
+    ["towels_smell", /towel/i],
+    ["pests", /\bants?\b|spider|wasp|flies|mosquito|insect|woodworm/i],
+    ["damp_mold", /damp|mould|mold|humid|feucht|schimmel/i],
+    ["smell", /smell|odou?r|stonk|lugt|zápach/i],
+    ["cleanliness", null]
+  ],
+  "Toilets, Showers & Leaks": [
+    ["toilet_seat", /seat|lid|loose|fixed firmly|fixierung|tip over|tilt/i],
+    ["shower", /shower|dusch|bath\b/i],
+    ["toilet_function", /toilet|septic|flush|wc\b/i],
+    ["leaks", null]
+  ],
+  "Size, Access & Listing Accuracy": [
+    ["size", /small|tight|eng\b|size|bigger|big\b|tall|people|person|family|children|ladder|ceiling|squeezed|table|headroom|luggage/i],
+    ["listing_accuracy", null]
+  ],
+  "Parking, Directions & Access": [
+    ["parking", /park/i],
+    ["directions", null]
+  ],
+  "Maintenance, Doors & Repairs": [
+    ["tilt", /tilt|lean|listing|schief|inclin|rock|schommel|mooring/i],
+    ["stairs_ladder", /stair|ladder|step|handrail|handlauf|treppe/i],
+    ["doors_locks", /door|lock|key|dve|tür/i],
+    ["repairs", null]
+  ],
+  "Communication & Check-in": [
+    ["communication", /repl|respond|answer|contact|message|communicat|tone|staff|handled|automat|notification|warning|confirmation|follow-up|blamed|penalt|5 stars|fee/i],
+    ["instructions", null]
+  ],
+  "Power, WiFi & Tech": [
+    ["wifi", /wi-?fi|wlan|internet/i],
+    ["tv_tech", /\btv\b|netflix|remote|batter/i],
+    ["lights", /lamp|light|switch/i],
+    ["power", /power|strom|electric|socket|steckdos|proud|elektřin|hob/i],
+    ["appliances", null]
+  ],
+  "Beds & Mattresses": [
+    ["bed_creak", /creak|knarz|loose|wobbly|screw|tighten|noisy/i],
+    ["bedding", /linen|bedding|duvet|pillow|sheet|blanket/i],
+    ["mattress", null]
+  ],
+  "Heating, AC & Temperature": [
+    ["heating", /cold|cool|chlad|heat(er|ing)|topení|insulation|dämmung/i],
+    ["ac_hot", null]
+  ]
+};
+var TODO_CAT_FALLBACK = {
+  "Kitchen, Towels & Amenities": "amenities", "Privacy, Curtains & Noise": "noise", "Smell, Damp & Cleanliness": "cleanliness",
+  "Toilets, Showers & Leaks": "leaks", "Size, Access & Listing Accuracy": "listing_accuracy", "Parking, Directions & Access": "directions",
+  "Maintenance, Doors & Repairs": "repairs", "Communication & Check-in": "instructions", "Power, WiFi & Tech": "appliances",
+  "Beds & Mattresses": "mattress", "Heating, AC & Temperature": "heating"
+};
+function todoTopicOf(it) {
+  var rules = TODO_RULES[it.cat], s = String(it.summary || "");
+  if (!rules) return TODO_CAT_FALLBACK[it.cat] || "other";
+  for (var k = 0; k < rules.length; k++) { if (!rules[k][1] || rules[k][1].test(s)) return rules[k][0]; }
+  return TODO_CAT_FALLBACK[it.cat] || "other";
+}
+// Group one listing's issues into to-do items. count = distinct reviews mentioning the topic.
+function todoBuild(issues) {
+  var groups = {}, order = [];
+  issues.forEach(function (it) {
+    var key = todoTopicOf(it);
+    if (!groups[key]) { groups[key] = { key: key, items: [], ids: {}, cats: {} }; order.push(key); }
+    var g = groups[key];
+    g.items.push(it);
+    g.ids[it.id || (it.date + "|" + it.summary)] = 1;
+    g.cats[it.cat] = (g.cats[it.cat] || 0) + 1;
+  });
+  var out = order.map(function (key) {
+    var g = groups[key];
+    var items = g.items.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.star || 5) - (b.star || 5); });
+    var stars = items.map(function (x) { return x.star == null ? 5 : +x.star; });
+    var cat = Object.keys(g.cats).sort(function (a, b) { return g.cats[b] - g.cats[a] || a.localeCompare(b); })[0];
+    return { key: key, cat: cat, count: Object.keys(g.ids).length, mentions: items.length, minStar: Math.min.apply(null, stars), latest: items[0].date, items: items };
+  });
+  var tt = function (g) { return (TODO_TITLES[g.key] || [g.key])[0]; };
+  var sup = out.filter(function (g) { return g.count >= 2; }).sort(function (a, b) { return a.minStar - b.minStar || b.count - a.count || (a.latest < b.latest ? 1 : a.latest > b.latest ? -1 : 0) || tt(a).localeCompare(tt(b)); });
+  var single = out.filter(function (g) { return g.count < 2; }).sort(function (a, b) { return a.minStar - b.minStar || (a.latest < b.latest ? 1 : a.latest > b.latest ? -1 : 0) || tt(a).localeCompare(tt(b)); });
+  return { super: sup, single: single, all: sup.concat(single) };
+}
+
+  Object.assign(I18N, {
+    "tk_tasks":{"cz":"Úkoly","ukr":"Завдання","gb":"Tasks"},
+    "tk_go":{"cz":"→ Úkoly","ukr":"→ Завдання","gb":"→ Tasks"},
+    "tk_open_aria":{"cz":"Otevřít úkoly: {0}","ukr":"Відкрити завдання: {0}","gb":"Open tasks: {0}"},
+    "tk_back":{"cz":"← Zpět","ukr":"← Назад","gb":"← Back"},
+    "tk_view_reviews":{"cz":"Recenze a grafy","ukr":"Відгуки та графіки","gb":"Reviews & Charts"},
+    "tk_view_tasks":{"cz":"Úkoly","ukr":"Завдання","gb":"Tasks"},
+    "tk_super":{"cz":"SUPER PRIORITA","ukr":"СУПЕРПРІОРИТЕТ","gb":"SUPER PRIORITY"},
+    "tk_super_h":{"cz":"Super priorita – opakované problémy","ukr":"Суперпріоритет – повторювані проблеми","gb":"Super priority – repeated items"},
+    "tk_super_cap":{"cz":"Problémy, které hosté na tomto ubytování zmínili 2× a více; nejdřív nejnižší hodnocení, pak nejčastější.","ukr":"Проблеми, які гості згадали для цього житла 2 і більше разів; спочатку найнижча оцінка, потім найчастіші.","gb":"Items guests mentioned 2 or more times for this listing; lowest rating first, then most repeats."},
+    "tk_by_stars":{"cz":"Podle nejnižšího hodnocení","ukr":"За найнижчою оцінкою","gb":"By lowest stars"},
+    "tk_by_stars_cap":{"cz":"Ostatní úkoly (zmíněné jednou), od 1★ k 5★, nejnovější první.","ukr":"Інші завдання (згадані один раз), від 1★ до 5★, найновіші першими.","gb":"Other tasks (mentioned once), from 1★ to 5★, newest first."},
+    "tk_repeated":{"cz":"Opakováno ×{0}","ukr":"Повторено ×{0}","gb":"Repeated ×{0}"},
+    "tk_min":{"cz":"nejnižší {0}★","ukr":"найнижча {0}★","gb":"lowest {0}★"},
+    "tk_latest":{"cz":"naposledy {0}","ukr":"востаннє {0}","gb":"latest {0}"},
+    "tk_quotes":{"cz":"Co hosté napsali ({0})","ukr":"Що написали гості ({0})","gb":"What guests wrote ({0})"},
+    "tk_open_done":{"cz":"{0} otevřených · {1} hotových","ukr":"{0} відкритих · {1} виконаних","gb":"{0} open · {1} done"},
+    "tk_show_done":{"cz":"Zobrazit hotové","ukr":"Показати виконані","gb":"Show completed"},
+    "tk_done_h":{"cz":"Hotovo","ukr":"Виконано","gb":"Completed"},
+    "tk_done_aria":{"cz":"Označit jako hotové: {0}","ukr":"Позначити як виконане: {0}","gb":"Mark as done: {0}"},
+    "tk_none":{"cz":"Z recenzí tohoto ubytování zatím nevyplynuly žádné úkoly.","ukr":"З відгуків цього житла поки не випливає жодних завдань.","gb":"No tasks from this listing's reviews yet."},
+    "tk_all_done":{"cz":"Všechny úkoly jsou hotové.","ukr":"Усі завдання виконано.","gb":"All tasks are done."},
+    "tk_src":{"cz":"Úkoly vycházejí ze všech problémů nalezených v recenzích tohoto ubytování (dub–pro 2026), bez ohledu na filtry. Odškrtnuté úkoly se ukládají v tomto zařízení.","ukr":"Завдання складено з усіх проблем, знайдених у відгуках цього житла (кві–гру 2026), незалежно від фільтрів. Позначені завдання зберігаються на цьому пристрої.","gb":"Tasks come from all issues found in this listing's reviews (Apr–Dec 2026), regardless of the filters. Ticked tasks are saved on this device."},
+    "tk_avg":{"cz":"Průměr","ukr":"Середня","gb":"Avg"},
+    "tk_score_cap2":{"cz":" Klepnutím na název ubytování otevřete jeho úkoly.","ukr":" Торкніться назви житла, щоб відкрити його завдання.","gb":" Tap a listing name to open its tasks."}
+  });
+  const TK_DONE_KEY = "rv_todo_done_v1";
+  let TASKS = null, TASKVIEW = "tasks", SHOW_DONE = true, BACK_SCROLL = 0;
+  const tkLangIdx = () => LANG === "cz" ? 1 : LANG === "ukr" ? 2 : 0;
+  const tkTitle = key => { const t = TODO_TITLES[key] || TODO_TITLES.other; return t[tkLangIdx()] || t[0]; };
+  function tkLoadDone() { try { const v = JSON.parse(localStorage.getItem(TK_DONE_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (_) { return {}; } }
+  function tkSaveDone(o) { try { localStorage.setItem(TK_DONE_KEY, JSON.stringify(o)); } catch (_) {} }
+  const tkDoneId = (D, li, key) => ((D.L[li] || [])[0] || li) + "|" + key;
+  function tkIssues(D, li) {
+    return D.I.filter(r => r[1] === li).map(r => ({ date: r[0], listing: r[1], star: r[2], cat: D.C[r[3]] || "", ci: r[3], summary: r[4] || "", excerpt: r[5] || "", id: r[6] || "" }));
+  }
+  function tkListingStats(D, li) {
+    const R = D.R.filter(r => r[1] === li), n = R.length;
+    return { n, avg: n ? R.reduce((s, r) => s + r[2], 0) / n : null, five: n ? R.filter(r => r[2] === 5).length / n : null };
+  }
+  function tkTaskHtml(D, li, g, done, isSuper) {
+    const id = tkDoneId(D, li, g.key), isDone = !!done[id], title = tkTitle(g.key);
+    const badge = isSuper ? '<span class="rv-badge rv-sup">' + esc(T("tk_super")) + " · ×" + g.count + "</span>"
+      : '<span class="rv-badge rv-s' + g.minStar + '">' + g.minStar + "★</span>";
+    const quotes = g.items.map(it => '<div class="rv-it"><div class="rv-ih"><span>' + esc(dLab(it.date)) + '</span><span class="rv-star">' + esc(it.star == null ? "–" : it.star + "★") + '</span><span class="rv-tag">' + esc(cname(D, it.ci)) + "</span></div>"
+      + '<div class="rv-is">' + esc(it.summary) + "</div>" + (it.excerpt ? '<div class="rv-q" style="cursor:default">“' + esc(it.excerpt) + "”</div>" : "") + "</div>").join("");
+    return '<div class="rv-task' + (isSuper ? " rv-sup" : "") + (isDone ? " rv-done" : "") + '" data-tk-item="' + esc(g.key) + '">'
+      + '<input type="checkbox" data-tk-done="' + esc(id) + '"' + (isDone ? " checked" : "") + ' aria-label="' + esc(T("tk_done_aria", title)) + '">'
+      + '<div class="rv-tb"><div class="rv-th">' + badge + '<span class="rv-tt">' + esc(title) + "</span></div>"
+      + '<div class="rv-tm"><span class="rv-tag">' + esc(cname(D, D.C.indexOf(g.cat))) + "</span>" + (isSuper ? "<span>" + esc(T("tk_repeated", g.count)) + "</span>" : "")
+      + "<span>" + esc(T("tk_min", g.minStar)) + "</span><span>" + esc(T("tk_latest", dLab(g.latest))) + "</span></div>"
+      + '<details' + (isSuper ? " open" : "") + "><summary>" + esc(T("tk_quotes", g.mentions)) + '</summary><div class="rv-tq">' + quotes + "</div></details></div></div>";
+  }
+  function renderTasks(D, head) {
+    const li = TASKS, name = lname(D, li), st = tkListingStats(D, li);
+    const tb = todoBuild(tkIssues(D, li)), done = tkLoadDone();
+    const isDone = g => !!done[tkDoneId(D, li, g.key)];
+    const total = tb.all.length, doneN = tb.all.filter(isDone).length, openN = total - doneN;
+    const top = '<div class="rv-tk-head"><button type="button" class="rv-tk-back" data-tk-back>' + esc(T("tk_back")) + "</button><h2>" + esc(name) + " · " + esc(T("tk_tasks")) + "</h2>"
+      + '<span class="rv-seg rv-tk-sw" role="group"><button type="button" data-tk-view="tasks" aria-pressed="' + (TASKVIEW === "tasks") + '">' + esc(T("tk_view_tasks")) + '</button><button type="button" data-tk-view="reviews" aria-pressed="' + (TASKVIEW === "reviews") + '">' + esc(T("tk_view_reviews")) + "</button></span></div>"
+      + '<div class="rv-tk-meta"><span><i>' + esc(T("tk_avg")) + "</i> " + (st.n ? f2(st.avg) + "★" : "–") + "</span><span><i>5★</i> " + pc(st.five) + "</span><span>" + esc(T("tk_open_done", openN, doneN)) + "</span></div>";
+    const vis = arr => SHOW_DONE ? arr : arr.filter(g => !isDone(g));
+    const sup = vis(tb.super), single = vis(tb.single);
+    let body = "";
+    if (!total) body = '<div class="rv-empty">' + esc(T("tk_none")) + "</div>";
+    else {
+      body += '<div class="rv-tk-tools"><span>' + esc(T("tk_open_done", openN, doneN)) + '</span><label><input type="checkbox" data-tk-showdone' + (SHOW_DONE ? " checked" : "") + "> " + esc(T("tk_show_done")) + "</label></div>";
+      if (tb.super.length) {
+        body += '<div class="rv-tk-sec"><h3><span class="rv-badge rv-sup">' + esc(T("tk_super")) + "</span>" + esc(T("tk_super_h")) + ' <span class="rv-cnt">(' + tb.super.length + ')</span></h3><p class="rv-cap">' + esc(T("tk_super_cap")) + "</p>"
+          + sup.map(g => tkTaskHtml(D, li, g, done, true)).join("") + "</div>";
+      }
+      if (tb.single.length) {
+        body += '<div class="rv-tk-sec"><h3>' + esc(T("tk_by_stars")) + ' <span class="rv-cnt">(' + tb.single.length + ')</span></h3><p class="rv-cap">' + esc(T("tk_by_stars_cap")) + "</p>";
+        for (const k of [1, 2, 3, 4, 5]) {
+          const tier = single.filter(g => g.minStar === k);
+          if (!tier.length) continue;
+          body += '<div class="rv-tk-tier"><span class="rv-badge rv-s' + k + '">' + k + "★</span></div>" + tier.map(g => tkTaskHtml(D, li, g, done, false)).join("");
+        }
+        body += "</div>";
+      }
+      if (!sup.length && !single.length) body += '<div class="rv-empty">' + esc(T("tk_all_done")) + "</div>";
+      if (doneN && SHOW_DONE) body += "";
+    }
+    body += '<p class="rv-note">' + esc(T("tk_src")) + "</p>";
+    panel.innerHTML = '<div class="rv-wrap">' + head + top + body + "</div>";
+  }
+  function tkOpen(li) { BACK_SCROLL = panel.scrollTop; TASKS = +li; TASKVIEW = "tasks"; panel.scrollTop = 0; render(); panel.scrollTop = 0; }
+  function tkBack() { TASKS = null; TASKVIEW = "tasks"; render(); panel.scrollTop = BACK_SCROLL; }
+
   function render(){
+    const D0=RV();
+    if(D0&&TASKS!==null&&TASKVIEW==="tasks"){const hd='<div class="rv-bar"><b>★ '+esc(T("rv_title"))+'</b><span class="rv-upd">'+(D0.g?esc(T("rv_gen",dLab(D0.g))):"")+'</span><a class="rv-full" href="'+FULL_URL+'" target="_blank" rel="noopener">'+esc(T("rv_full"))+'</a><button type="button" class="rv-x" data-rv-x aria-label="'+esc(T("rv_close"))+'">✕</button></div>';panel.setAttribute("aria-label",T("rv_title"));renderTasks(D0,hd);return}
+    const savedUnit=UNIT;if(TASKS!==null&&TASKVIEW==="reviews")UNIT=String(TASKS);
     const G=compute();
     panel.setAttribute("aria-label",T("rv_title"));
     const head='<div class="rv-bar"><b>★ '+esc(T("rv_title"))+'</b><span class="rv-upd">'+(G&&G.D.g?esc(T("rv_gen",dLab(G.D.g))):"")+'</span><a class="rv-full" href="'+FULL_URL+'" target="_blank" rel="noopener">'+esc(T("rv_full"))+'</a><button type="button" class="rv-x" data-rv-x aria-label="'+esc(T("rv_close"))+'">✕</button></div>';
-    if(!G){panel.innerHTML='<div class="rv-wrap">'+head+'<div class="rv-empty">'+esc(T("rv_nodata"))+"</div></div>";return}
+    if(!G){panel.innerHTML='<div class="rv-wrap">'+head+'<div class="rv-empty">'+esc(T("rv_nodata"))+"</div></div>";UNIT=savedUnit;return}
     const D=G.D,cov=D.cov||{};
     const keep=panel.querySelector("[data-rv-q]"),hadFocus=keep&&document.activeElement===keep,caret=hadFocus?keep.selectionStart:null;
     const scTop=panel.scrollTop;
@@ -5565,9 +5839,9 @@ function parkDraft(code,force){
     const mxC=Math.max(1,...order.map(x=>x.n));
     const cats='<div class="rv-sec"><h3>'+esc(T("rv_cats"))+'</h3><p class="rv-cap">'+esc(T("rv_cats_cap"))+'</p>'+(order.length?'<div class="rv-cats">'+order.map(x=>{const on=CAT===x.i;return '<button type="button" class="rv-cat'+(CAT!==null&&!on?" rv-dim":"")+'" data-rv-cat="'+x.i+'" aria-pressed="'+on+'"><span class="rv-cn">'+esc(cname(D,x.i))+'</span><span class="rv-cb"><i style="width:'+(x.n/mxC*100).toFixed(1)+'%"></i></span><span class="rv-cc">'+x.n+"</span></button>"}).join("")+"</div>":'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
     const th=(k,l)=>'<th data-rv-sort="'+k+'"'+(SORT===k?' aria-sort="descending"':"")+">"+esc(l)+(SORT===k?" ▾":"")+"</th>";
-    const score='<div class="rv-sec"><h3>'+esc(T("rv_score"))+'</h3><p class="rv-cap">'+esc(T("rv_score_cap"))+'</p>'+(G.score.length?'<div class="rv-tw"><table class="rv-t"><thead><tr>'+th("name",T("rv_c_listing"))+th("avg",T("rv_c_avg"))+'<th class="rv-mix">'+esc(T("rv_c_mix"))+"</th>"+[5,4,3,2,1].map(k=>th(k===5?"five":"s"+k,k+"★")).join("")+th("rate",T("rv_c_rate"))+th("issues",T("rv_c_isspct"))+'<th>'+esc(T("rv_c_top"))+"</th></tr></thead><tbody>"
-      +G.score.map(x=>'<tr class="rv-lr'+(String(x.li)===UNIT?" rv-on":"")+'" data-rv-lrow="'+x.li+'"><td>'+esc(lname(D,x.li))+"</td><td>"+(x.n?f2(x.avg):"–")+'</td><td class="rv-mix">'+shareBar(x.n?x.shares:[0,0,0,0,0],"rv-sb-sm")+"</td>"+x.shares.map(v=>"<td>"+(x.n?pc(v):"–")+"</td>").join("")+"<td>"+pc(x.rate)+"</td><td>"+pc(x.isspct)+'</td><td class="rv-top">'+esc(x.top.map(c=>cname(D,c)).join(", "))+"</td></tr>").join("")+"</tbody></table></div>"+'<div class="rv-msort"><label>'+esc(T("rv_sort"))+' <select data-rv-sortsel>'+[["avg",T("rv_c_avg")],["five","5★ %"],["rate",T("rv_c_rate")],["low","≤4★ %"],["issues",T("rv_c_issues")],["name",T("rv_c_listing")]].map(function(o){return opt(o[0],o[1],SORT)}).join("")+"</select></label></div>"
-      +'<div class="rv-mcards">'+G.score.map(x=>'<div class="rv-mc'+(String(x.li)===UNIT?" rv-on":"")+'" data-rv-lrow="'+x.li+'"><div class="rv-mc-h"><b>'+esc(lname(D,x.li))+"</b></div>"
+    const score='<div class="rv-sec"><h3>'+esc(T("rv_score"))+'</h3><p class="rv-cap">'+esc(T("rv_score_cap"))+esc(T("tk_score_cap2"))+'</p>'+(G.score.length?'<div class="rv-tw"><table class="rv-t"><thead><tr>'+th("name",T("rv_c_listing"))+th("avg",T("rv_c_avg"))+'<th class="rv-mix">'+esc(T("rv_c_mix"))+"</th>"+[5,4,3,2,1].map(k=>th(k===5?"five":"s"+k,k+"★")).join("")+th("rate",T("rv_c_rate"))+th("issues",T("rv_c_isspct"))+'<th>'+esc(T("rv_c_top"))+"</th></tr></thead><tbody>"
+      +G.score.map(x=>'<tr class="rv-lr'+(String(x.li)===UNIT?" rv-on":"")+'" data-rv-lrow="'+x.li+'"><td><button type="button" class="rv-name" data-tk-open="'+x.li+'" aria-label="'+esc(T("tk_open_aria",lname(D,x.li)))+'"><b>'+esc(lname(D,x.li))+'</b><span class="rv-go">'+esc(T("tk_go"))+"</span></button></td><td>"+(x.n?f2(x.avg):"–")+'</td><td class="rv-mix">'+shareBar(x.n?x.shares:[0,0,0,0,0],"rv-sb-sm")+"</td>"+x.shares.map(v=>"<td>"+(x.n?pc(v):"–")+"</td>").join("")+"<td>"+pc(x.rate)+"</td><td>"+pc(x.isspct)+'</td><td class="rv-top">'+esc(x.top.map(c=>cname(D,c)).join(", "))+"</td></tr>").join("")+"</tbody></table></div>"+'<div class="rv-msort"><label>'+esc(T("rv_sort"))+' <select data-rv-sortsel>'+[["avg",T("rv_c_avg")],["five","5★ %"],["rate",T("rv_c_rate")],["low","≤4★ %"],["issues",T("rv_c_issues")],["name",T("rv_c_listing")]].map(function(o){return opt(o[0],o[1],SORT)}).join("")+"</select></label></div>"
+      +'<div class="rv-mcards">'+G.score.map(x=>'<div class="rv-mc'+(String(x.li)===UNIT?" rv-on":"")+'" data-rv-lrow="'+x.li+'"><div class="rv-mc-h"><button type="button" class="rv-name" data-tk-open="'+x.li+'" aria-label="'+esc(T("tk_open_aria",lname(D,x.li)))+'"><b>'+esc(lname(D,x.li))+'</b><span class="rv-go">'+esc(T("tk_go"))+"</span></button></div>"
       +'<div class="rv-mc-m"><span><i>'+esc(T("rv_c_avg"))+"</i> "+(x.n?f2(x.avg)+"★":"–")+'</span><span><i>'+esc(T("rv_c_rate"))+"</i> "+pc(x.rate)+'</span><span><i>'+esc(T("rv_c_isspct"))+"</i> "+pc(x.isspct)+"</span></div>"
       +shareBar(x.n?x.shares:[0,0,0,0,0],"rv-sb-sm")+'<div class="rv-mc-s">'+x.shares.map((v,i)=>"<span><i>"+[5,4,3,2,1][i]+"★</i>"+(x.n?pc(v):"–")+"</span>").join("")+"</div></div>").join("")+"</div>"
       :'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
@@ -5579,18 +5853,26 @@ function parkDraft(code,force){
         +(G.IL.length>LIMIT?'<button type="button" class="rv-more" data-rv-more>'+esc(T("rv_more",nf(G.IL.length-LIMIT)))+"</button>":""):'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
     const covH='<div class="rv-cov"><b>'+esc(T("rv_cov"))+"</b><span>"+esc(T("rv_cov1",dLab(cov.first_date||""),dLab(cov.last_date||""),nf(cov.total_reviews||an),nf(cov.full_text_reviews||0),nf(cov.rating_only_reviews||0)))+"</span><span>"+esc(T("rv_cov2",dLab(ftDates[0]||""),dLab(ftDates[ftDates.length-1]||""),nf(D.I.length),nf(new Set(D.I.map(r=>r[6])).size)))+"</span>"
       +(cov.truncated_public?'<span>'+esc(T("rv_cov3",nf(cov.truncated_public)))+"</span>":"")+'<span>'+esc(T("rv_cov4",nf(cov.unknown_listing||0)))+"</span>"+'<span>'+esc(T("rv_cov_rate"))+"</span>"+'<span>'+esc(T("rv_rate_house"))+"</span></div>";
-    panel.innerHTML='<div class="rv-wrap">'+head+'<p class="rv-sum">'+esc(summary)+"</p>"+kpis+breakdown+rateNote+filters+ch+cats+score+list+covH+"</div>";
+    const tkTop=TASKS!==null?'<div class="rv-tk-head"><button type="button" class="rv-tk-back" data-tk-back>'+esc(T("tk_back"))+"</button><h2>"+esc(lname(D,TASKS))+" · "+esc(T("tk_view_reviews"))+"</h2>"
+      +'<span class="rv-seg rv-tk-sw" role="group"><button type="button" data-tk-view="tasks" aria-pressed="false">'+esc(T("tk_view_tasks"))+'</button><button type="button" data-tk-view="reviews" aria-pressed="true">'+esc(T("tk_view_reviews"))+"</button></span></div>":"";
+    panel.innerHTML='<div class="rv-wrap">'+head+tkTop+'<p class="rv-sum">'+esc(summary)+"</p>"+kpis+breakdown+rateNote+filters+ch+cats+score+list+covH+"</div>";
     panel.scrollTop=scTop;
     if(hadFocus){const q=panel.querySelector("[data-rv-q]");if(q){q.focus();try{q.setSelectionRange(caret,caret)}catch(_){}}}
+    UNIT=savedUnit;
   }
 
-  function open_(){panel.hidden=false;document.body.classList.add("rv-open");const b=document.getElementById("rv-btn");if(b)b.setAttribute("aria-expanded","true");HOVER=null;panel.scrollTop=0;render()}
+  function open_(){TASKS=null;TASKVIEW="tasks";panel.hidden=false;document.body.classList.add("rv-open");const b=document.getElementById("rv-btn");if(b)b.setAttribute("aria-expanded","true");HOVER=null;panel.scrollTop=0;render()}
   function close_(){panel.hidden=true;document.body.classList.remove("rv-open");const b=document.getElementById("rv-btn");if(b)b.setAttribute("aria-expanded","false")}
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#rv-btn");if(!b)return;e.preventDefault();e.stopPropagation();panel.hidden?open_():close_()},true);
   panel.addEventListener("click",e=>{
     const svg=e.target.closest&&e.target.closest("[data-rv-chart]");
     if(svg){const r=svg.getBoundingClientRect(),W=+svg.dataset.w,L=+svg.dataset.l,bw=+svg.dataset.bw;const x=(e.clientX-r.left)/r.width*W;const i=Math.floor((x-L)/bw);const G=compute();if(G&&i>=0&&i<G.monthly.length){HOVER=HOVER===i?null:i;render()}return}
-    const x=e.target.closest&&e.target.closest("button,tr[data-rv-lrow],th[data-rv-sort]");if(!x)return;
+    const mc=e.target.closest&&e.target.closest(".rv-mc[data-rv-lrow]");
+    const x=e.target.closest&&e.target.closest("button,tr[data-rv-lrow],th[data-rv-sort]");
+    if(!x){if(mc&&TASKS===null){const l=mc.dataset.rvLrow;UNIT=UNIT===l?"all":l;LIMIT=PAGE;HOVER=null;return render()}return}
+    if(x.dataset.tkOpen!=null){e.stopPropagation();return tkOpen(x.dataset.tkOpen)}
+    if(x.hasAttribute("data-tk-back"))return tkBack();
+    if(x.dataset.tkView){TASKVIEW=x.dataset.tkView;panel.scrollTop=0;render();panel.scrollTop=0;return}
     if(x.hasAttribute("data-rv-x"))return close_();
     if(x.dataset.rvTime){TIME=x.dataset.rvTime;LIMIT=PAGE;HOVER=null;return render()}
     if(x.hasAttribute("data-rv-reset")){UNIT="all";TIME="all";STAR="all";CAT=null;Q="";LIMIT=PAGE;HOVER=null;return render()}
@@ -5601,9 +5883,12 @@ function parkDraft(code,force){
     if(x.dataset.rvQuote!=null){const k=x.dataset.rvQuote;OPENQ.has(k)?OPENQ.delete(k):OPENQ.add(k);return render()}
     if(x.hasAttribute("data-rv-more")){LIMIT+=60;return render()}
   });
-  panel.addEventListener("change",e=>{const x=e.target;if(x.matches("[data-rv-sortsel]")){SORT=x.value;return render()}if(x.matches("[data-rv-unit]")){UNIT=x.value;LIMIT=PAGE;HOVER=null;render()}else if(x.matches("[data-rv-star]")){STAR=x.value;LIMIT=PAGE;HOVER=null;render()}});
+  panel.addEventListener("change",e=>{const x=e.target;
+    if(x.matches&&x.matches("[data-tk-done]")){const d=tkLoadDone();if(x.checked)d[x.dataset.tkDone]=1;else delete d[x.dataset.tkDone];tkSaveDone(d);const y=panel.scrollTop;render();panel.scrollTop=y;return}
+    if(x.matches&&x.matches("[data-tk-showdone]")){SHOW_DONE=x.checked;const y=panel.scrollTop;render();panel.scrollTop=y;return}
+    if(x.matches("[data-rv-sortsel]")){SORT=x.value;return render()}if(x.matches("[data-rv-unit]")){UNIT=x.value;LIMIT=PAGE;HOVER=null;render()}else if(x.matches("[data-rv-star]")){STAR=x.value;LIMIT=PAGE;HOVER=null;render()}});
   panel.addEventListener("input",e=>{const x=e.target;if(x.matches("[data-rv-q]")){Q=x.value;LIMIT=PAGE;render()}});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){e.stopPropagation();close_()}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){e.stopPropagation();if(TASKS!==null){tkBack();return}close_()}});
   let rT=null;window.addEventListener("resize",()=>{if(panel.hidden)return;clearTimeout(rT);rT=setTimeout(render,150)});
   window.ReviewsPanel={open:open_,close:close_};
   // The top bar is drawn before these labels are registered, so label the ★ button now.
