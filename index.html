@@ -822,6 +822,8 @@ body.swapped #uk-handle>svg,body.swapped #uk-handle .sheet-grab{display:none}
 #pk-act small{display:block;color:#6B7280;font-size:11px;margin-top:6px}
 #park-panel .pstay .pl{cursor:pointer;text-decoration:underline dotted #9CA3AF;text-underline-offset:2px}
 #park-panel .pstay > :not(.pl){cursor:pointer}
+/* AAC-66: lower Parking rows (non-car transport + unknown car) open the Airbnb thread like the car-plate rows */
+#park-panel .ptr-row{cursor:pointer}
 #pk-toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;background:#111827;color:#fff;border-radius:999px;padding:8px 14px;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap;max-width:calc(100vw - 16px)}
 #pk-toast[hidden]{display:none}
 /* t321u: login-log ~1.6×, unique users, touch rows; t320u bell handover drop-target (above the inbox sheet) */
@@ -4964,9 +4966,16 @@ function parkDraft(code,force){
     const pl=e.target.closest&&e.target.closest("#park-panel .pstay .pl");
     if(pl){const row=pl.closest("[data-park-stay]");if(!row)return;e.preventDefault();e.stopPropagation();open(row.dataset.parkStay,pl.textContent.trim());return}
     const row=e.target.closest&&e.target.closest("#park-panel .pstay");
-    if(!row||!row.dataset.parkStay)return;
+    if(row&&row.dataset.parkStay){
+      e.preventDefault();e.stopPropagation();
+      openAirbnbPark(row.dataset.parkStay);return}
+    // AAC-66: lower Parking rows (non-car transport + unknown car) behave like the car-plate rows.
+    const xrow=e.target.closest&&e.target.closest("#park-panel .ptr-row[data-park-other-stay],#park-panel .ptr-row[data-park-unk-stay]");
+    if(!xrow)return;
+    const xcode=xrow.dataset.parkOtherStay||xrow.dataset.parkUnkStay;
+    if(!xcode)return;
     e.preventDefault();e.stopPropagation();
-    openAirbnbPark(row.dataset.parkStay);
+    openAirbnbPark(xcode);
   },true);
   window.parkActOpen=open;
   window.openAirbnbPark=openAirbnbPark;
