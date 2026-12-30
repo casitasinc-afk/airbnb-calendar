@@ -27,6 +27,11 @@ html,body{margin:0;height:100%;background:var(--bg);font-family:system-ui,-apple
 #zoom-reset[hidden]{display:none}
 #today-btn{flex-shrink:0;height:22px;padding:0 11px;border:0;border-radius:999px;background:rgba(118,118,128,.12);color:#007AFF;font:600 12px/22px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;transition:background .15s}
 #today-btn:active{background:rgba(118,118,128,.24)}
+/* t583u: Today pill in the parking panel header (returns the panel to today, Prague) */
+#park-panel .pnav button.park-today{flex-shrink:0;width:auto;min-width:0;height:22px;padding:0 10px;margin-left:2px;border:0;border-radius:999px;background:rgba(118,118,128,.12);color:#007AFF;font:600 12px/22px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#park-panel .pnav button.park-today:active{background:rgba(118,118,128,.24)}
+#park-panel .pnav button.park-today.is-today{color:#8E8E93;cursor:default}
+#park-panel .pnav button.park-today.is-today:active{background:rgba(118,118,128,.12)}
 #lang-sw{display:inline-flex;gap:1px;flex-shrink:0;align-items:center;position:relative}
 #lang-sw .lang-pop{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;display:flex;gap:2px;padding:3px;background:#fff;border:1px solid #D1D5DB;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.15);z-index:60}
 #lang-sw .lang-pop[hidden]{display:none}
@@ -2987,7 +2992,7 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
     const tuckEl=document.getElementById("park-tuck");
     if(tuckEl) tuckEl.innerHTML=`<span>P</span><span>${day?esc(dayLabel(day)):mode==="tonight"?T("park_tonight"):T("park_now")}</span><span class="pt-sub" data-park-tuck-n="${n}">${n}/${SPOTS} · ${pct}%</span><span class="pt-nav" aria-hidden="true">${T("swipe")}</span>`;
     const cur=curNight();
-    document.getElementById("park-body").innerHTML=`<div class="ph" style="align-items:center"><span class="pnav"><button type="button" data-park-nav="-1" aria-label="${T("prev_night")}"${cur<=D.a?" disabled":""}>‹</button><span class="ptitle" data-park-title="${day||""}">${day?`${T("park")} · ${dayLabel(day)} · ${n}/${SPOTS} · ${pct}%`:T("park")}</span><button type="button" data-park-nav="1" aria-label="${T("next_night")}"${cur>=D.b?" disabled":""}>›</button></span><span class="ptabs" role="tablist"${day?' style="display:none"':""}><button type="button" role="tab" data-park-tab="tonight" aria-selected="${mode==="tonight"}">${T("park_tonight")}</button><button type="button" role="tab" data-park-tab="now" aria-selected="${mode==="now"}">${T("park_now")}</button></span></div>`+
+    document.getElementById("park-body").innerHTML=`<div class="ph" style="align-items:center"><span class="pnav"><button type="button" data-park-nav="-1" aria-label="${T("prev_night")}"${cur<=D.a?" disabled":""}>‹</button><span class="ptitle" data-park-title="${day||""}">${day?`${T("park")} · ${dayLabel(day)} · ${n}/${SPOTS} · ${pct}%`:T("park")}</span><button type="button" data-park-nav="1" aria-label="${T("next_night")}"${cur>=D.b?" disabled":""}>›</button><button type="button" class="park-today${cur===pragueParts().ymd?" is-today":""}" data-park-today aria-label="${esc(T("today_btn"))}"${cur===pragueParts().ymd?' aria-disabled="true"':""}>${esc(T("today_btn"))}</button></span><span class="ptabs" role="tablist"${day?' style="display:none"':""}><button type="button" role="tab" data-park-tab="tonight" aria-selected="${mode==="tonight"}">${T("park_tonight")}</button><button type="button" role="tab" data-park-tab="now" aria-selected="${mode==="now"}">${T("park_now")}</button></span></div>`+
       `<div class="psum" data-park-n="${n}" data-park-unknown="${unknown}"><b>${n}/${SPOTS} · ${pct}%</b><span>· ${TP("known_cars",n)}</span>${over>0?`<span class="povr" data-park-over="${over}">${T("over",over)}</span>`:""}${n>=PARK_OWN?`<span class="pown" data-park-own="${n}">${T("park_note")}</span>`:""}</div>`+
       `<div class="pbar"><div style="width:${Math.min(100,pct)}%;background:${col}"></div></div>${svg(list)}`+
       `${unknown?`<div class="pnote" data-park-unknown-line="${unknown}" style="margin-top:4px;color:#6B7280">${unknown} ${TP("other_stays",unknown)} ${day?T("that_night"):mode==="tonight"?T("tonight_l"):T("inhouse_now")} · ${T("car_unknown")}</div>`:""}`+
@@ -3065,13 +3070,22 @@ window.ukTodayX=ukTodayX;window.scrollUkTo=scrollUkTo;
   if(xb) xb.addEventListener("click",e=>{e.stopPropagation();setFull(false)});
   if(bb) bb.addEventListener("click",e=>{e.stopPropagation();setFull(false)});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("full")){e.preventDefault();setFull(false)}});
-  panel.addEventListener("click",e=>{const nv=e.target.closest("[data-park-nav]");if(nv){slideTo(+nv.dataset.parkNav);return}const t=e.target.closest("[data-park-tab]");if(!t)return;mode=t.dataset.parkTab;render();requestAnimationFrame(()=>{if(!PSHEET.tucked)PSHEET.refit();PSHEET.fit()})});
+  panel.addEventListener("click",e=>{const td=e.target.closest("[data-park-today]");if(td){goParkToday();return}const nv=e.target.closest("[data-park-nav]");if(nv){slideTo(+nv.dataset.parkNav);return}const t=e.target.closest("[data-park-tab]");if(!t)return;mode=t.dataset.parkTab;render();requestAnimationFrame(()=>{if(!PSHEET.tucked)PSHEET.refit();PSHEET.fit()})});
   window.addEventListener("resize",()=>{if(panel.classList.contains("open")&&!panel.classList.contains("full"))fitW()});
   panel.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();slideTo(e.key==="ArrowLeft"?-1:1)}});
   // Carousel: swipe / mouse-drag sideways anywhere on the panel → previous / next night, snapping per day.
   // The axis locks after 8 px: sideways = carousel, vertical = bottom-sheet drag (handle) or list scroll (body).
   const slides=()=>[document.getElementById("park-body"),document.getElementById("park-tuck")];
   const setX=(x,ms)=>slides().forEach(el=>{el.style.transition=ms?`transform ${ms}ms cubic-bezier(.32,.72,0,1),opacity ${ms}ms`:"none";el.style.transform=x?`translateX(${x}px)`:"";el.style.opacity=x?String(Math.max(.35,1-Math.abs(x)/(panel.clientWidth||300))):""});
+  // t583u: Today pill → the night the panel shows by default (today, Prague). Already on today: no-op.
+  function goParkToday(){
+    const today=pragueParts().ymd, cur=curNight(); if(cur===today||busy)return;
+    if(today<D.a||today>D.b)return;
+    const dir=today>cur?1:-1, W=panel.clientWidth||300;
+    busy=true; setX(-dir*W*.6,160);
+    setTimeout(()=>{day=null;mode="tonight";render();if(typeof PSHEET!=="undefined")requestAnimationFrame(()=>{if(!PSHEET.tucked)PSHEET.refit();PSHEET.fit()});
+      setX(dir*W*.35,0);void panel.offsetWidth;setX(0,220);setTimeout(()=>{busy=false},230)},165);
+  }
   let busy=false;
   function slideTo(dir){
     if(busy)return; const nx=addYmd(curNight(),dir); if(nx<D.a||nx>D.b){setX(0,200);return}
