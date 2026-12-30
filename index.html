@@ -5293,8 +5293,7 @@ function parkDraft(code,force){
     const da=a==null?-1e6:Math.round(Date.UTC(a,0,1)/DAY),db=b==null?1e6:Math.round(Date.UTC(b+1,0,1)/DAY)-1;const lo=Math.max(da,Math.round(Date.UTC(2019,0,1)/DAY)),hi=Math.min(db,Math.round(Date.now()/DAY)+400);
     const P=ownP(A);if(!P){const o=S().agg([li],lo,hi);return A[3]==="com"?o.cas:o.inc}
     let v=0,cur=lo;const segs=P.slice().sort((x,y)=>x[0]-y[0]);
-    for(const [f,t] of segs){function f3(x){return (Math.round(x*1000)/1000).toFixed(3).replace(".",LANG==="gb"?".":",")}
-  const f2=Math.max(f,lo),t2=Math.min(t,hi);if(f2>t2)continue;if(f2>cur)v+=S().agg([li],cur,f2-1).cas;v+=S().agg([li],f2,t2).inc;cur=t2+1}
+    for(const [f,t] of segs){const f2=Math.max(f,lo),t2=Math.min(t,hi);if(f2>t2)continue;if(f2>cur)v+=S().agg([li],cur,f2-1).cas;v+=S().agg([li],f2,t2).inc;cur=t2+1}
     if(cur<=hi)v+=S().agg([li],cur,hi).cas;return v}
   function aSum(ai,y){const o={cr:0,im:0,op:0,pers:0,fin:0,sale:0,rmi:0,rm:0,n:0};const A=CD.assets[ai];for(const r of X.rows){if(r.as!==ai)continue;if(!inOwn(A,r.d))continue;if(y!=null&&yOf(r)!==y)continue;if(r.cls==="inc"&&r.c==="i_asset"){o.sale+=r.amt;o.n++;continue}if(r.cls==="inc"&&r.c==="i_rm"){o.rmi+=r.amt;o.n++;continue}if(r.c==="rm_own")o.rm+=r.amt;if(r.cls in o){o[r.cls]+=r.amt;o.n++}}return o}
   function assets(){const ents=ENT==="split"?["cas","am"]:[ENT];const ys=yrs();const y=AY==="all"?null:+AY;
@@ -5429,7 +5428,8 @@ function parkDraft(code,force){
     "rv_rate_note":{"cz": "Podíl pobytů s recenzí = recenze ÷ dokončené pobyty, podle data odjezdu {0} – {1}. Každá recenze se páruje se skutečným datem odjezdu z e-mailu s recenzí. Pozdější odjezdy jsou ještě ve 14denní lhůtě na recenzi. Měsíční body počítají pobyty i recenze podle měsíce odjezdu.", "ukr": "Частка перебувань з відгуком = відгуки ÷ завершені перебування, за датою виїзду {0} – {1}. Кожен відгук зіставляється зі справжньою датою виїзду з листа з відгуком. Пізніші виїзди ще в межах 14 днів на відгук. Місячні точки рахують перебування й відгуки за місяцем виїзду.", "gb": "Review rate = reviews ÷ completed stays, by checkout date {0} – {1}. Each review is matched to its actual checkout date from the review email. Later checkouts are still inside the 14-day review window. Monthly points count both stays and reviews by checkout month."},
     "rv_rate_star":{"cz":"Filtr hvězdiček podíl pobytů s recenzí nemění.","ukr":"Фільтр оцінок не змінює частку перебувань з відгуком.","gb":"The star filter does not change the review rate."},
     "rv_rate_house":{"cz":"E-maily s recenzemi domů (Lake House / Vavřinec, Podkozí, Dafni) jsou v archivu řídké, takže podíl u domů je podhodnocený.","ukr":"Листи з відгуками будинків (Lake House / Vavřinec, Podkozí, Dafni) в архіві рідкісні, тож частка для будинків занижена.","gb":"House review emails (Lake House / Vavřinec, Podkozi, Dafni) are sparse in the archive, so house review rates are understated."},
-    "rv_cov_rate":{"cz": "Podíl pobytů s recenzí: u všech 2 836 recenzí je známé skutečné datum odjezdu z e-mailu. Pobyty i recenze se počítají podle data odjezdu, od 24. 4. 2023 (historie hodnocení začíná v květnu 2023) do 16. 12. 2026 (dnes minus 14 dní). Květen 2023 (5 %) a červenec 2023 (10 %) jsou výrazně nižší než sousední měsíce, protože pro velkou část těchto měsíců chybí e-maily s recenzemi (červencové e-maily končí 13. 7. 2023), ne proto, že by chyběly pobyty. Únor 2025 je 78 %, když jsou recenze zařazené podle měsíce odjezdu. Pobyty ve Vavřinci se počítají pod Lake House.", "ukr": "Частка перебувань з відгуком: для всіх 2 836 відгуків відома справжня дата виїзду з листа. Перебування й відгуки рахуються за датою виїзду, з 24.04.2023 (історія оцінок починається в травні 2023) до 16.12.2026 (сьогодні мінус 14 днів). Травень 2023 (5 %) і липень 2023 (10 %) значно нижчі за сусідні місяці, бо за значну частину цих місяців бракує листів з відгуками (липневі листи закінчуються 13.07.2023), а не тому, що бракує перебувань. Лютий 2025 становить 78 %, коли відгуки віднесено до місяця виїзду. Перебування у Vavřinec враховуються під Lake House.", "gb": "Review rate: all 2,836 reviews have their real checkout date from the review email. Stays and reviews are both counted by checkout date, from 24 Apr 2023 (rating history starts May 2023) to 16 Dec 2026 (today minus 14 days). May 2023 (5%) and July 2023 (10%) are far below neighbouring months because review emails are missing for much of those months (July 2023 review emails stop on 13 Jul), not because stays are missing. February 2025 is 78% once reviews are placed in their checkout month. Vavřinec stays are counted under Lake House."},
+    "rv_rate_skip":{"gb": "Left out of the review rate and the orange line: {0}, because review emails are missing for much of these months.", "cz": "Do podílu pobytů s recenzí a oranžové čáry nejsou započítány měsíce {0}, protože pro velkou část těchto měsíců chybí e-maily s recenzemi.", "ukr": "До частки перебувань з відгуком і помаранчевої лінії не входять місяці {0}, бо за значну частину цих місяців бракує листів з відгуками."},
+    "rv_cov_rate":{"gb": "Review rate: all 2,836 reviews have their real checkout date from the review email. Stays and reviews are both counted by checkout date, from 24 Apr 2023 (rating history starts May 2023) to 16 Dec 2026 (today minus 14 days). April 2023 (14 stays, no review emails yet), May 2023 (5 %) and July 2023 (10 %) clearly lack review data: review emails are missing for much of those months (July 2023 review emails stop on 13 Jul), not stays. In views of all listings, houseboats or houses they are left out of the orange line and the review-rate totals; a single listing keeps them, with the plot capped at 100 %. February 2025 is 78 % once reviews are placed in their checkout month. Vavřinec stays are counted under Lake House.", "cz": "Podíl pobytů s recenzí: u všech 2 836 recenzí je známé skutečné datum odjezdu z e-mailu. Pobyty i recenze se počítají podle data odjezdu, od 24. 4. 2023 (historie hodnocení začíná v květnu 2023) do 16. 12. 2026 (dnes minus 14 dní). V dubnu 2023 (14 pobytů, zatím žádné e-maily s recenzemi), květnu 2023 (5 %) a červenci 2023 (10 %) zjevně chybí data o recenzích: pro velkou část těchto měsíců chybí e-maily s recenzemi (červencové e-maily končí 13. 7. 2023), nikoli pobyty. V zobrazení všech ubytování, hausbótů nebo domů se tyto měsíce nezapočítávají do oranžové čáry ani do celkového podílu; u jednoho ubytování zůstávají a graf je omezen na 100 %. Únor 2025 je 78 %, když jsou recenze zařazené podle měsíce odjezdu. Pobyty ve Vavřinci se počítají pod Lake House.", "ukr": "Частка перебувань з відгуком: для всіх 2 836 відгуків відома справжня дата виїзду з листа. Перебування й відгуки рахуються за датою виїзду, з 24.04.2023 (історія оцінок починається в травні 2023) до 16.12.2026 (сьогодні мінус 14 днів). У квітні 2023 (14 перебувань, листів з відгуками ще немає), травні 2023 (5 %) і липні 2023 (10 %) явно бракує даних про відгуки: за значну частину цих місяців бракує листів з відгуками (липневі листи закінчуються 13.07.2023), а не перебувань. У перегляді всіх помешкань, хаусботів чи будинків ці місяці не входять до помаранчевої лінії та загальної частки; для одного помешкання вони лишаються, а графік обмежено 100 %. Лютий 2025 становить 78 %, коли відгуки віднесено до місяця виїзду. Перебування у Vavřinec враховуються під Lake House."},
     "rv_c_rate":{"cz":"S recenzí","ukr":"З відгуком","gb":"Review rate"},
     "rv_c_mix":{"cz":"Rozložení ★","ukr":"Розподіл ★","gb":"Star mix"},
     "rv_c_isspct":{"cz":"Problémy %","ukr":"Проблеми %","gb":"Issues %"},
@@ -5493,6 +5493,7 @@ function parkDraft(code,force){
   const loc=()=>LANG==="ukr"?"uk-UA":LANG==="gb"?"en-GB":"cs-CZ";
   const nf=n=>Number(n||0).toLocaleString(loc());
   const f2=n=>n==null||!isFinite(n)?"–":n.toLocaleString(loc(),{minimumFractionDigits:2,maximumFractionDigits:2});
+  const f3=n=>(Math.round(n*1000)/1000).toLocaleString(loc(),{minimumFractionDigits:3,maximumFractionDigits:3});
   const pc=n=>n==null||!isFinite(n)?"–":(n*100).toLocaleString(loc(),{maximumFractionDigits:1})+" %";
   const dObj=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(Date.UTC(y,(m||1)-1,d||1))};
   const dLab=s=>s?dObj(s).toLocaleDateString(loc(),{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"}):"–";
@@ -5532,12 +5533,17 @@ function parkDraft(code,force){
   function liOfName(D,n){return D.L.findIndex(l=>l[0]===n)}
   function stayType(D,n){const i=liOfName(D,n);if(i>=0)return D.L[i][1];return (D.ST||{})[n]||"houseboat"}
   function stayOk(D,n){if(UNIT==="all")return true;if(UNIT==="boats")return stayType(D,n)==="houseboat";if(UNIT==="houses")return stayType(D,n)==="house";const li=liOfName(D,n);return li>=0&&String(li)===UNIT}
+  // Months whose review emails are largely missing (checked across all listings): Apr 2023 (14 stays, no review emails yet),
+  // May 2023 (5 %) and Jul 2023 (10 %). Left out of the orange line and the rate totals unless one listing is selected.
+  const RATE_SKIP=new Set(["2023-04","2023-05","2023-07"]);
+  const skipMonth=(m)=>!["boats","houses","all"].includes(UNIT)&&/^\d+$/.test(UNIT)?false:RATE_SKIP.has(m);
   function rateWindow(D){const rs=D.RS||"2023-04-24",st=startOf(D);let from=st==="0000"?rs:st;if(from<rs)from=rs;let to=D.RC||"2026-12-16";const en=endOf(D);if(en!=="9999"&&en<to)to=en;return {from,to}}
   function rateData(D){
     const W=rateWindow(D),stays=[],revs=[];
     if(D.SD)for(const [day,m] of Object.entries(D.SD)){if(day<W.from||day>W.to)continue;for(const [l,c] of Object.entries(m)){const n=stayName(D,l);if(stayOk(D,n))stays.push([day,n,c])}}
     for(const r of D.R){if(!unitOk(D,r[1]))continue;const co=r[3]||shift(r[0],-(D.LAG||14));if(co>=W.from&&co<=W.to)revs.push([r[0],r[1],r[2],co])}
-    return {W,stays,revs,has:!!D.SD};
+    const skipped=[...new Set(stays.map(s=>s[0].slice(0,7)).concat(revs.map(r=>r[3].slice(0,7))))].filter(skipMonth).sort();
+    return {W,stays,revs,has:!!D.SD,skipped,skip:m=>skipped.includes(m)};
   }
   const rateOf=(rv,st)=>st?rv/st:null;
   function monthSeq(a,b){const out=[];let y=+a.slice(0,4),m=+a.slice(5,7);while(y<+b.slice(0,4)||(y===+b.slice(0,4)&&m<=+b.slice(5,7))){out.push(y+"-"+String(m).padStart(2,"0"));m++;if(m>12){m=1;y++}}return out}
@@ -5552,8 +5558,8 @@ function parkDraft(code,force){
     const shares=[5,4,3,2,1].map(k=>n?R.filter(r=>r[2]===k).length/n:0);
     const le3=n?R.filter(r=>r[2]<=3).length/n:null;
     const RD=rateData(D);
-    const staysN=RD.stays.reduce((s,x)=>s+x[2],0);
-    const rate=RD.has?rateOf(RD.revs.length,staysN):null;
+    const staysN=RD.stays.filter(x=>!RD.skip(x[0].slice(0,7))).reduce((s,x)=>s+x[2],0);
+    const rate=RD.has?rateOf(RD.revs.filter(r=>!RD.skip(r[3].slice(0,7))).length,staysN):null;
     const housesInSel=UNIT==="all"||UNIT==="houses"||((D.L[+UNIT]||[])[1]==="house");
     const cc=D.C.map((_,i)=>IB.filter(r=>r[3]===i).length);
     // monthly (fill gaps)
@@ -5561,15 +5567,15 @@ function parkDraft(code,force){
     for(const r of R){const k=r[0].slice(0,7);let x=mm.get(k);if(!x){x={m:k,c:{5:0,4:0,3:0,2:0,1:0},n:0,s:0};mm.set(k,x)}x.c[r[2]]=(x.c[r[2]]||0)+1;x.n++;x.s+=r[2]}
     let monthly=[];
     if(mm.size){const ks=[...mm.keys()].sort();monthly=monthSeq(ks[0],ks[ks.length-1]).map(k=>{const x=mm.get(k);return x?{m:k,c:x.c,n:x.n,avg:x.s/x.n}:{m:k,c:{5:0,4:0,3:0,2:0,1:0},n:0,avg:null}})}
-    for(const x of monthly){const ms=RD.stays.filter(s=>s[0].slice(0,7)===x.m).reduce((s,v)=>s+v[2],0);const mr=RD.revs.filter(r=>r[3].slice(0,7)===x.m).length;x.rate=RD.has?rateOf(mr,ms):null}
+    for(const x of monthly){const ms=RD.stays.filter(s=>s[0].slice(0,7)===x.m).reduce((s,v)=>s+v[2],0);const mr=RD.revs.filter(r=>r[3].slice(0,7)===x.m).length;x.rate=RD.has&&!RD.skip(x.m)?rateOf(mr,ms):null}
     // scorecard
     const byL=new Map();
     const mk=li=>({li,n:0,s:0,le4:0,iss:0,cats:{},st:{5:0,4:0,3:0,2:0,1:0},stays:0,rr:0});
     for(const r of R){let x=byL.get(r[1]);if(!x){x=mk(r[1]);byL.set(r[1],x)}x.n++;x.s+=r[2];if(r[2]<=4)x.le4++;x.st[r[2]]=(x.st[r[2]]||0)+1}
     for(const r of IB){let x=byL.get(r[1]);if(!x){x=mk(r[1]);byL.set(r[1],x)}x.iss++;x.cats[r[3]]=(x.cats[r[3]]||0)+1}
     const byName=n=>{const li=liOfName(D,n);if(li<0)return null;let x=byL.get(li);if(!x){x=mk(li);byL.set(li,x)}return x};
-    for(const s of RD.stays){const x=byName(s[1]);if(x)x.stays+=s[2]}
-    for(const r of RD.revs){let x=byL.get(r[1]);if(!x){x=mk(r[1]);byL.set(r[1],x)}x.rr++}
+    for(const s of RD.stays){if(RD.skip(s[0].slice(0,7)))continue;const x=byName(s[1]);if(x)x.stays+=s[2]}
+    for(const r of RD.revs){if(RD.skip(r[3].slice(0,7)))continue;let x=byL.get(r[1]);if(!x){x=mk(r[1]);byL.set(r[1],x)}x.rr++}
     const score=[...byL.values()].map(x=>({...x,avg:x.n?x.s/x.n:null,shares:[5,4,3,2,1].map(k=>x.n?(x.st[k]||0)/x.n:0),rate:RD.has?rateOf(x.rr,x.stays):null,isspct:x.n?x.iss/x.n:null,top:Object.entries(x.cats).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>+e[0])}));
     const cmp={issues:(a,b)=>b.iss-a.iss||b.n-a.n,low:(a,b)=>(b.n?b.le4/b.n:-1)-(a.n?a.le4/a.n:-1)||b.iss-a.iss,avg:(a,b)=>(b.avg??-1)-(a.avg??-1)||(b.n?b.shares[0]:-1)-(a.n?a.shares[0]:-1),five:(a,b)=>(b.n?b.shares[0]:-1)-(a.n?a.shares[0]:-1)||(b.avg??0)-(a.avg??0),s4:(a,b)=>(b.n?b.shares[1]:-1)-(a.n?a.shares[1]:-1),s3:(a,b)=>(b.n?b.shares[2]:-1)-(a.n?a.shares[2]:-1),s2:(a,b)=>(b.n?b.shares[3]:-1)-(a.n?a.shares[3]:-1),s1:(a,b)=>(b.n?b.shares[4]:-1)-(a.n?a.shares[4]:-1),rate:(a,b)=>(b.rate??-1)-(a.rate??-1),reviews:(a,b)=>b.n-a.n,name:(a,b)=>lname(D,a.li).localeCompare(lname(D,b.li),loc())};
     score.sort(cmp[SORT]||cmp.issues);
@@ -5879,7 +5885,7 @@ function todoBuild(issues) {
     const shareBar=(sh,cls)=>'<div class="rv-sb'+(cls?" "+cls:"")+'" role="img" aria-label="'+esc([5,4,3,2,1].map((k,i)=>k+"★ "+pc(sh[i])).join(", "))+'">'+sh.map((v,i)=>v>0?'<i style="width:'+(v*100).toFixed(2)+'%;background:'+STAR_COLORS[[5,4,3,2,1][i]]+'"></i>':"").join("")+"</div>";
     const breakdown=G.n?'<div class="rv-share"><div class="rv-share-h">'+esc(T("rv_breakdown"))+" · "+esc(T("rv_breakdown_cap"))+"</div>"+shareBar(G.shares)
       +'<div class="rv-sl">'+[5,4,3,2,1].map((k,i)=>'<div><span><i style="background:'+STAR_COLORS[k]+'"></i>'+k+'★</span><b>'+pc(G.shares[i])+"</b></div>").join("")+"</div></div>":"";
-    const rateNote='<p class="rv-note">'+esc(T("rv_rate_note",dLab(G.RD.W.from),dLab(G.RD.W.to)))+(STAR!=="all"?" "+esc(T("rv_rate_star")):"")+(G.housesInSel?" "+esc(T("rv_rate_house")):"")+"</p>";
+    const rateNote='<p class="rv-note">'+esc(T("rv_rate_note",dLab(G.RD.W.from),dLab(G.RD.W.to)))+(STAR!=="all"?" "+esc(T("rv_rate_star")):"")+(G.housesInSel?" "+esc(T("rv_rate_house")):"")+(G.RD.skipped.length?" "+esc(T("rv_rate_skip",G.RD.skipped.map(m=>mLab(m)+" "+m.slice(0,4)).join(", "))):"")+"</p>";
     const opt=(v,l,cur)=>'<option value="'+esc(v)+'"'+(String(cur)===String(v)?" selected":"")+">"+esc(l)+"</option>";
     const names=D.L.map((l,i)=>[i,lname(D,i)]).filter(([i])=>D.L[i][0]!=="Unknown listing").sort((a,b)=>a[1].localeCompare(b[1],loc()));
     const unk=D.L.findIndex(l=>l[0]==="Unknown listing");
