@@ -701,23 +701,15 @@ body.swapped #uk-handle>svg,body.swapped #uk-handle .sheet-grab{display:none}
 #tech-panel .tp-wx.freeze{border-color:#FCA5A5;background:#FEF2F2}
 #tech-panel .tp-wx.freeze .n{color:#B91C1C}
 #tech-panel .tp-wx small{flex-basis:100%;font-size:10.5px;color:#6B7280}
-#tech-panel .wx-fc{margin:0 0 8px;padding:0 0 4px}
-#tech-panel .wx-tabs{display:flex;gap:4px;justify-content:center;margin:2px 0 6px}
-#tech-panel .wx-tab{flex:1 1 0;min-width:0;height:32px;border:1px solid #BAE6FD;border-radius:999px;background:#fff;color:#0C4A6E;font:700 12px/32px system-ui,sans-serif;cursor:pointer;padding:0 4px;touch-action:manipulation}
-#tech-panel .wx-tab[aria-selected="true"]{background:#0EA5E9;border-color:#0284C7;color:#fff}
-#tech-panel .wx-viewport{overflow:hidden;touch-action:pan-y;border:1px solid #E5E7EB;border-radius:10px;background:#fff}
-#tech-panel .wx-track{display:flex;width:100%;transition:transform .2s ease;will-change:transform}
-#tech-panel .wx-page{flex:0 0 100%;box-sizing:border-box;padding:6px 8px 8px;max-height:min(42dvh,320px);overflow-y:auto;-webkit-overflow-scrolling:touch}
-#tech-panel .wx-range{font:700 11px/1.3 system-ui,sans-serif;color:#0369A1;text-align:center;margin:0 0 4px}
-#tech-panel .wx-hr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 4px;border-top:1px solid #F3F4F6;font:600 13px/1.3 system-ui,sans-serif;color:#0C4A6E}
-#tech-panel .wx-hr:first-of-type{border-top:0}
-#tech-panel .wx-hr span:last-child{font-weight:800;color:#0369A1}
-#tech-panel .wx-hr.past{opacity:.45}
-#tech-panel .wx-hr.now{background:#E0F2FE;border-radius:6px;margin:1px 0;border-top-color:transparent}
-#tech-panel .wx-dots{display:flex;justify-content:center;gap:5px;margin:6px 0 0}
-#tech-panel .wx-dot{width:7px;height:7px;border-radius:99px;background:#CBD5E1}
-#tech-panel .wx-dot.on{background:#0284C7}
-#tech-panel.wx-swiping,#tech-panel.wx-swiping *{user-select:none;-webkit-user-select:none}
+#tech-panel .wx-fc{margin:0 0 8px}
+#tech-panel .wx-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#tech-panel .wx-day{min-width:0;border:1px solid #E5E7EB;border-radius:10px;background:#fff;padding:5px 4px 6px;text-align:center}
+#tech-panel .wx-dl{font:700 12px/1.25 system-ui,sans-serif;color:#0C4A6E;margin:0 0 3px;overflow-wrap:anywhere}
+#tech-panel .wx-mm{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 8px}
+#tech-panel .wx-mm span{white-space:nowrap;font:600 11.5px/1.35 system-ui,sans-serif}
+#tech-panel .wx-mm b{font-weight:800;font-size:13px}
+#tech-panel .wx-mm .mn{color:#1D4ED8}
+#tech-panel .wx-mm .mx{color:#C2410C}
 #tech-panel .tp-d .vs .up{background:none;color:#9CA3AF;font-weight:500;padding:0}
 #tech-panel .tp-c{grid-column:2/4;margin-top:4px;padding-top:6px;border-top:1px dashed #E5E7EB;display:flex;flex-direction:column;gap:6px}
 #tech-panel .tp-c.locked{opacity:.6}
@@ -4171,60 +4163,22 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     f.querySelector("[data-tl-no]").onclick=()=>done(null);w.onclick=e=>{if(e.target===w)done(null)};setTimeout(()=>nt.focus(),30)})}
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&LOG_DONE){e.stopImmediatePropagation();LOG_DONE(null)}},true);
   const fWT=x=>num(x)?(Math.round(x*10)/10).toString().replace("-","−").replace(".",LANG==="gb"?".":",")+" °C":"—";
-  let wxDay=0;
   function wxHours(){const h=WX&&WX[5];return Array.isArray(h)?h.filter(d=>d&&d[0]&&Array.isArray(d[1])):[]}
-  function wxNowH(){try{const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).find(x=>x.type==="hour");return p?+p.value:new Date().getHours()}catch(_){return new Date().getHours()}}
   function wxBox(){if(!WX)return"";const [t,mn,at,,st]=WX;
-    const days=wxHours();if(wxDay>=days.length)wxDay=Math.max(0,days.length-1);
+    const days=wxHours();
     const sum=`<div class="tp-wx${FREEZE?" freeze":""}" data-tech-wx data-freeze="${FREEZE?1:0}" data-wx-temp="${num(t)?t:""}" data-wx-min="${num(mn)?mn:""}"><b>🌡 ${esc(T("wx_title"))}</b><span class="t" data-wx-now>${esc(fWT(t))}</span><span data-wx-min-l>${esc(T("wx_min",fWT(mn)))}</span><span class="n">${esc(T(FREEZE?"wx_freeze":"wx_ok"))}</span><small>${esc(T("wx_src",fU(at)||""))}${st?" · "+esc(T("wx_stale")):""}</small></div>`;
     if(!days.length)return sum;
-    const labs=["wx_dnes","wx_zitra","wx_pozitri"], nowH=wxNowH();
-    const tabs=days.map((d,i)=>`<button type="button" class="wx-tab" data-wx-day="${i}" role="tab" aria-selected="${i===wxDay}">${esc(T(labs[i]||"wx_dnes"))}</button>`).join("");
-    const pages=days.map((d,i)=>{
-      const temps=d[1]||[], vals=temps.map(Number).filter(x=>Number.isFinite(x));
+    return sum+wxStrip(days)}
+  function wxStrip(days){const labs=["wx_dnes","wx_zitra","wx_pozitri"];
+    return `<div class="wx-fc" data-tech-wx-fc><div class="wx-days">${days.map((d,i)=>{
+      const vals=(d[1]||[]).map(Number).filter(x=>Number.isFinite(x));
       const dmin=vals.length?Math.min(...vals):null, dmax=vals.length?Math.max(...vals):null;
-      let rows="";
-      for(let hr=0;hr<temps.length;hr++){if(!num(temps[hr]))continue;
-        const past=i===0&&hr<nowH, here=i===0&&hr===nowH;
-        rows+=`<div class="wx-hr${past?" past":""}${here?" now":""}"><span>${String(hr).padStart(2,"0")}:00</span><span>${esc(fWT(temps[hr]))}</span></div>`}
-      const range=dmin!=null?`${esc(T("wx_daymin",fWT(dmin)))} · ${esc(T("wx_daymax",fWT(dmax)))}`:"";
-      return `<div class="wx-page" data-wx-page="${i}">${range?`<div class="wx-range">${range}</div>`:""}${rows}</div>`}).join("");
-    const dots=days.map((_,i)=>`<span class="wx-dot${i===wxDay?" on":""}"></span>`).join("");
-    return sum+`<div class="wx-fc" data-tech-wx-fc><div class="wx-tabs" role="tablist">${tabs}</div><div class="wx-viewport"><div class="wx-track" style="transform:translateX(${-wxDay*100}%)">${pages}</div></div><div class="wx-dots" aria-hidden="true">${dots}</div></div>`}
-  function bindWxSwipe(){
-    const vp=panel.querySelector(".wx-viewport"), track=panel.querySelector(".wx-track"), days=wxHours();
-    if(!vp||!track||days.length<2)return;
-    const go=i=>{wxDay=Math.max(0,Math.min(days.length-1,i));track.style.transform=`translateX(${-wxDay*100}%)`;
-      panel.querySelectorAll(".wx-tab").forEach((b,k)=>b.setAttribute("aria-selected",k===wxDay?"true":"false"));
-      panel.querySelectorAll(".wx-dot").forEach((d,k)=>d.classList.toggle("on",k===wxDay))};
-    let x0=0,y0=0,dx=0,arm=false,locked=0;
-    vp.addEventListener("touchstart",e=>{const t=e.changedTouches[0];x0=t.clientX;y0=t.clientY;dx=0;arm=true;locked=0;track.style.transition="none"},{passive:true});
-    vp.addEventListener("touchmove",e=>{if(!arm)return;const t=e.changedTouches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
-      if(!locked){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;locked=Math.abs(dx)>Math.abs(dy)?1:2}
-      if(locked===1){panel.classList.add("wx-swiping");if(e.cancelable)e.preventDefault();
-        const w=vp.clientWidth||1,base=-wxDay*w,at=Math.max(-(days.length-1)*w,Math.min(0,base+dx));track.style.transform=`translateX(${at}px)`}},{passive:false});
-    const end=()=>{if(!arm)return;arm=false;track.style.transition="";panel.classList.remove("wx-swiping");
-      const w=vp.clientWidth||1;if(locked===1&&Math.abs(dx)>Math.max(40,w*0.18))go(wxDay+(dx<0?1:-1));else go(wxDay);locked=0};
-    vp.addEventListener("touchend",end);vp.addEventListener("touchcancel",end);
-  }
+      return `<div class="wx-day" data-wx-daycol="${i}"><div class="wx-dl">${esc(T(labs[i]||"wx_dnes"))}</div><div class="wx-mm"><span class="mn">${esc(T("wx_daymin",""))}<b>${esc(fWT(dmin))}</b></span><span class="mx">${esc(T("wx_daymax",""))}<b>${esc(fWT(dmax))}</b></span></div></div>`}).join("")}</div></div>`}
   // t354u: compact outdoor temp stays in the Technika header; hourly forecast only on the category grid.
   function wxHead(){if(!WX)return"";const [t,mn]=WX;
     return `<div class="tp-hwx${FREEZE?" freeze":""}" data-tech-wx-head data-freeze="${FREEZE?1:0}"><span aria-hidden="true">🌡</span><b>${esc(T("wx_title"))}</b><span class="t">${esc(fWT(t))}</span><span>${esc(T("wx_min",fWT(mn)))}</span><span class="n">${esc(T(FREEZE?"wx_freeze":"wx_ok"))}</span></div>`}
   function wxFc(){if(!WX)return"";const days=wxHours();if(!days.length)return"";
-    if(wxDay>=days.length)wxDay=Math.max(0,days.length-1);
-    const labs=["wx_dnes","wx_zitra","wx_pozitri"], nowH=wxNowH();
-    const tabs=days.map((d,i)=>`<button type="button" class="wx-tab" data-wx-day="${i}" role="tab" aria-selected="${i===wxDay}">${esc(T(labs[i]||"wx_dnes"))}</button>`).join("");
-    const pages=days.map((d,i)=>{
-      const temps=d[1]||[], vals=temps.map(Number).filter(x=>Number.isFinite(x));
-      const dmin=vals.length?Math.min(...vals):null, dmax=vals.length?Math.max(...vals):null;
-      let rows="";
-      for(let hr=0;hr<temps.length;hr++){if(!num(temps[hr]))continue;
-        const past=i===0&&hr<nowH, here=i===0&&hr===nowH;
-        rows+=`<div class="wx-hr${past?" past":""}${here?" now":""}"><span>${String(hr).padStart(2,"0")}:00</span><span>${esc(fWT(temps[hr]))}</span></div>`}
-      const range=dmin!=null?`${esc(T("wx_daymin",fWT(dmin)))} · ${esc(T("wx_daymax",fWT(dmax)))}`:"";
-      return `<div class="wx-page" data-wx-page="${i}">${range?`<div class="wx-range">${range}</div>`:""}${rows}</div>`}).join("");
-    const dots=days.map((_,i)=>`<span class="wx-dot${i===wxDay?" on":""}"></span>`).join("");
-    return `<div class="wx-fc" data-tech-wx-fc><div class="wx-tabs" role="tablist">${tabs}</div><div class="wx-viewport"><div class="wx-track" style="transform:translateX(${-wxDay*100}%)">${pages}</div></div><div class="wx-dots" aria-hidden="true">${dots}</div></div>`}
+    return wxStrip(days)}
   const iTri=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#10B981" stroke="#047857" stroke-width="1"/><path d="M12 10.6v6.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.3" fill="#fff"/></svg>`;
   function alertView(){
     // t182u: alarms first (red, yellow), then green info (heating warnings without frost, listings with no heating data)
@@ -4248,7 +4202,7 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     const body=view==="alerts"?alertView():view==="dev"?devView():catView(view);
     if(view!=="el")EL_INFO=false;panel.classList.toggle("tp-full",view!=="dev");panel.classList.toggle("tp-el",view==="el");
     panel.innerHTML=`<div class="tp-h">${view!=="dev"?`<button type="button" class="tp-hback" data-tech-back aria-label="${esc(T("tech_back"))}">‹ ${esc(T("tech_back"))}</button>`:""}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#374151" d="M21.67 18.17l-5.3-5.3h-.99l-2.54 2.54v.99l5.3 5.3c.39.39 1.02.39 1.41 0l2.12-2.12c.39-.38.39-1.02 0-1.41zM17.34 10.19l1.41-1.41 2.12 2.12c1.17-1.17 1.17-3.07 0-4.24l-3.54-3.54-1.41 1.41V1.71l-.7-.71-3.54 3.54.71.71h2.83l-1.41 1.41 1.06 1.06-2.89 2.89-4.13-4.13V5.06L4.83 2.04 2 4.87 5.03 7.9h1.41l4.13 4.13-.85.85H7.6l-5.3 5.3c-.39.39-.39 1.02 0 1.41l2.12 2.12c.39.39 1.02.39 1.41 0l5.3-5.3v-2.12l5.15-5.15 1.06 1.05z"/></svg><b>${esc(T("tech"))}</b><button type="button" class="tp-al ${SEV}" data-tech-alerts data-sev="${SEV||"none"}" aria-pressed="${view==="alerts"}" aria-label="${esc(T("tech_alerts"))}${nProb?" – "+nProb:""}">${tri(SEV,20)}${nProb?`<span>${nProb}</span>`:""}</button><button type="button" class="tp-x" data-tech-close aria-label="${esc(T("tech_close"))}">✕</button>${wxHead()}</div><div class="tp-b">${body}</div>`;
-    panel.dataset.tpView=view;if(view===prev&&st)panel.querySelector(".tp-b").scrollTop=st;bindWxSwipe();if(view==="el")elFit()}
+    panel.dataset.tpView=view;if(view===prev&&st)panel.querySelector(".tp-b").scrollTop=st;if(view==="el")elFit()}
   const CMD_KEY="techCommands",FINAL=["applied","failed","expired","rejected"];
   const cmdsGet=()=>{try{const q=JSON.parse(localStorage.getItem(CMD_KEY)||"[]");return Array.isArray(q)?q:[]}catch(_){return[]}};
   const cmdsPut=q=>{try{localStorage.setItem(CMD_KEY,JSON.stringify(q.slice(-100)))}catch(_){}};
@@ -4280,7 +4234,6 @@ const EL_PZ = { "EL11": 1, "EL16-17": 2, "EL09": 3, "EL04": 4, "EL05": 5, "ZAS40
     if(e.target.closest("[data-tech-alerts]")){view=view==="alerts"?"dev":"alerts";render();return}
     const cat=e.target.closest("[data-tech-cat]");if(cat){view=cat.dataset.techCat;panel.querySelector(".tp-b").scrollTop=0;render();return}
     if(e.target.closest("[data-tech-back]")){view="dev";render();return}
-    const wd=e.target.closest("[data-wx-day]");if(wd){wxDay=+wd.dataset.wxDay||0;render();return}
     const lh=e.target.closest("[data-tech-lh]");if(lh){const n=lh.dataset.techLh;if(OPEN_MC.has(n))OPEN_MC.delete(n);else OPEN_MC.add(n);render();return}
     const elz=e.target.closest("[data-el-z]");if(elz){elZoomBtn(elz.dataset.elZ);return}
     if(e.target.closest("[data-el-info-box]")&&!e.target.closest("[data-el-info-close]"))return;
