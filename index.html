@@ -5394,7 +5394,7 @@ function parkDraft(code,force){
     "rv_full":{"cz":"Celá stránka ↗","ukr":"Повна сторінка ↗","gb":"Full page ↗"},
     "rv_gen":{"cz":"data z {0}","ukr":"дані від {0}","gb":"data from {0}"},
     "rv_nodata":{"cz":"Data recenzí zatím nejsou k dispozici.","ukr":"Дані відгуків поки недоступні.","gb":"Review data isn't available yet."},
-    "rv_sum":{"cz":"Hosté hodnotili pobyty průměrně {3}★ ({1} – {2}) a {4} recenzí dalo 5★; recenzi nám nechalo {9} dokončených pobytů. Níže uvedených {5} problémů pochází z {6} recenzí s textem ({7} – {8}).","ukr":"Гості оцінили перебування в середньому на {3}★ ({1} – {2}), {4} відгуків мали 5★; відгук залишили {9} завершених перебувань. Наведені нижче {5} проблем узято з {6} текстових відгуків ({7} – {8}).","gb":"Guests rated stays {3}★ on average ({1} – {2}) and {4} of reviews gave 5★; {9} of completed stays left a review. The {5} issues below come from the {6} full-text reviews ({7} – {8})."},
+    "rv_sum":{"cz":"{0}: hosté hodnotili pobyty průměrně {1}★ ({2} – {3}) a {4} recenzí dalo 5★; recenzi nám nechalo {5} dokončených pobytů. Níže uvedených {6} problémů pochází z {7} recenzí v tomto výběru.","ukr":"{0}: гості оцінили перебування в середньому на {1}★ ({2} – {3}), {4} відгуків мали 5★; відгук залишили {5} завершених перебувань. Наведені нижче {6} проблем узято з {7} відгуків у цьому виборі.","gb":"{0}: guests rated stays {1}★ on average ({2} – {3}) and {4} of reviews gave 5★; {5} of completed stays left a review. The {6} issues below come from the {7} reviews in this selection."},
     "rv_total":{"cz":"Recenzí celkem","ukr":"Усього відгуків","gb":"Total reviews"},
     "rv_insel":{"cz":"v aktuálním výběru","ukr":"у поточному виборі","gb":"in current selection"},
     "rv_avg":{"cz":"Průměrné hodnocení","ukr":"Середня оцінка","gb":"Average rating"},
@@ -5437,6 +5437,8 @@ function parkDraft(code,force){
     "rv_avgline":{"cz":"Průměrné hodnocení","ukr":"Середня оцінка","gb":"Average rating"},
     "rv_reviews_n":{"cz":"{0} recenzí","ukr":"{0} відгуків","gb":"{0} reviews"},
     "rv_cats":{"cz":"Problémy k řešení podle kategorie","ukr":"Проблеми для вирішення за категорією","gb":"Issues to work on by category"},
+    "rv_period_line":{"cz":"Období: {0} · {1} – {2} · {3} problémů","ukr":"Період: {0} · {1} – {2} · {3} проблем","gb":"Period: {0} · {1} – {2} · {3} issues"},
+    "tk_period":{"cz":"Úkoly z období: {0} · {1} – {2}","ukr":"Завдання за період: {0} · {1} – {2}","gb":"Tasks for period: {0} · {1} – {2}"},
     "rv_cats_cap":{"cz":"Klepnutím na kategorii vyfiltrujete seznam níže; dalším klepnutím filtr zrušíte.","ukr":"Торкніться категорії, щоб відфільтрувати список нижче; торкніться ще раз, щоб скасувати.","gb":"Tap a category to filter the issues list below; tap it again to clear."},
     "rv_score":{"cz":"Přehled podle ubytování","ukr":"Огляд за житлом","gb":"Per-listing scorecard"},
     "rv_score_cap":{"cz":"Podíly hvězdiček, průměr a podíl pobytů s recenzí podle filtrů ubytování a období; problémy % = nalezené problémy ÷ recenze (z recenzí s textem). Klepnutím na řádek vyfiltrujete ubytování.","ukr":"Частки оцінок, середня оцінка та частка перебувань з відгуком за фільтрами житла й періоду; проблеми % = знайдені проблеми ÷ відгуки (з текстових відгуків). Торкніться рядка, щоб відфільтрувати житло.","gb":"Star shares, average and review rate follow the listing and period filters; issues % = issues found ÷ reviews (issues from full-text reviews). Tap a row to filter that listing."},
@@ -5455,8 +5457,8 @@ function parkDraft(code,force){
     "rv_none":{"cz":"Pro tento výběr nic není.","ukr":"Для цього вибору нічого немає.","gb":"Nothing for this selection."},
     "rv_quote_more":{"cz":"zobrazit celou citaci","ukr":"показати всю цитату","gb":"show full quote"},
     "rv_cov":{"cz":"Pokrytí dat","ukr":"Покриття даних","gb":"Data coverage"},
-    "rv_cov1":{"cz":"Historie hodnocení: {0} – {1}, {2} recenzí ({3} s textem, {4} jen s hodnocením).","ukr":"Історія оцінок: {0} – {1}, {2} відгуків ({3} текстових, {4} лише з оцінкою).","gb":"Rating history: {0} – {1}, {2} reviews ({3} full-text, {4} rating-only)."},
-    "rv_cov2":{"cz":"Problémy jsou vytěženy jen z recenzí s textem ({0} – {1}): {2} problémů z {3} recenzí.","ukr":"Проблеми взято лише з текстових відгуків ({0} – {1}): {2} проблем із {3} відгуків.","gb":"Issues are extracted from full-text reviews only ({0} – {1}): {2} issues from {3} reviews."},
+    "rv_cov1":{"cz":"Historie hodnocení: {0} – {1}, {2} recenzí. Text byl přečten u všech: {3} starších recenzí (květen 2023 – 19. 4. 2026), {4} recenzí z 20. 4. – 21. 12. 2026 a {5} nových recenzí z 23. – 30. 12. 2026.","ukr":"Історія оцінок: {0} – {1}, {2} відгуків. Текст прочитано в усіх: {3} старіших відгуків (травень 2023 – 19.04.2026), {4} відгуків за 20.04 – 21.12.2026 і {5} нових відгуків за 23 – 30.12.2026.","gb":"Rating history: {0} – {1}, {2} reviews. The text was read for all of them: {3} older reviews (May 2023 – 19 Apr 2026), {4} reviews from 20 Apr – 21 Dec 2026 and {5} new reviews from 23 – 30 Dec 2026."},
+    "rv_cov2":{"cz":"Problémy jsou vytěženy ze všech recenzí ({0} – {1}): {2} problémů z {3} recenzí.","ukr":"Проблеми взято з усіх відгуків ({0} – {1}): {2} проблем із {3} відгуків.","gb":"Issues are extracted from all reviews ({0} – {1}): {2} issues from {3} reviews."},
     "rv_cov3":{"cz":"{0} veřejných textů recenzí v e-mailech Airbnb je zkráceno („+ More“), takže některé problémy mohly uniknout.","ukr":"{0} публічних текстів відгуків у листах Airbnb скорочено («+ More»), тож деякі проблеми могли бути пропущені.","gb":"{0} public review texts in Airbnb emails are cut off (“+ More”), so some issues may be missed."},
     "rv_cov4":{"cz":"{0} starších recenzí nemá uvedené ubytování a zobrazuje se jako „Neznámé ubytování“. Domy: Dafni, Podkozí, Vavřinec a Lake House; ostatní jsou hausbóty.","ukr":"{0} старіших відгуків не мають указаного житла й показані як «Невідоме житло». Будинки: Dafni, Podkozí, Vavřinec і Lake House; решта — хаусботи.","gb":"{0} older reviews have no listing recorded and show as “Unknown listing”. Houses: Dafni, Podkozí, Vavřinec and Lake House; all others are houseboats."},
     "rv_cat_0":{"cz":"Kuchyně, ručníky a vybavení","ukr":"Кухня, рушники та оснащення","gb":"Kitchen, Towels & Amenities"},
@@ -5491,6 +5493,11 @@ function parkDraft(code,force){
 
   function anchor(D){return (D.cov&&D.cov.last_date)||D.R.reduce((m,r)=>r[0]>m?r[0]:m,"")}
   function startOf(D){const a=anchor(D);if(TIME==="12m")return shift(a,-364);if(TIME==="apr")return "2026-04-01";if(TIME==="90d")return shift(a,-89);if(TIME==="30d")return shift(a,-29);return "0000"}
+  // t573u: selected period label and date range
+  const TIME_KEY={all:"rv_t_all","12m":"rv_t_12m",apr:"rv_t_apr","90d":"rv_t_90d","30d":"rv_t_30d"};
+  function periodLabel(){return T(TIME_KEY[TIME]||"rv_t_all")}
+  function periodRange(D){const st=startOf(D);return [st==="0000"?((D.cov&&D.cov.first_date)||""):st, anchor(D)]}
+  function periodSeg(){return '<span class="rv-seg" role="group" aria-label="'+esc(T("rv_period"))+'">'+[["all","rv_t_all"],["12m","rv_t_12m"],["apr","rv_t_apr"],["90d","rv_t_90d"],["30d","rv_t_30d"]].map(([v,k])=>'<button type="button" data-rv-time="'+v+'" aria-pressed="'+(TIME===v)+'">'+esc(T(k))+"</button>").join("")+"</span>"}
   function unitOk(D,li){const [n,t]=D.L[li]||["",""];if(UNIT==="all")return true;if(UNIT==="boats")return t==="houseboat";if(UNIT==="houses")return t==="house";return String(li)===UNIT}
   function starOk(s){if(STAR==="all")return true;if(STAR==="le4")return s<=4;return s===+STAR}
   // t548u review rate: reviews / completed stays. A review is matched to checkout = review date - LAG days;
@@ -5740,7 +5747,7 @@ function todoBuild(issues) {
     "tk_done_aria":{"cz":"Označit jako hotové: {0}","ukr":"Позначити як виконане: {0}","gb":"Mark as done: {0}"},
     "tk_none":{"cz":"Z recenzí tohoto ubytování zatím nevyplynuly žádné úkoly.","ukr":"З відгуків цього житла поки не випливає жодних завдань.","gb":"No tasks from this listing's reviews yet."},
     "tk_all_done":{"cz":"Všechny úkoly jsou hotové.","ukr":"Усі завдання виконано.","gb":"All tasks are done."},
-    "tk_src":{"cz":"Úkoly vycházejí ze všech problémů nalezených v recenzích tohoto ubytování (dub–pro 2026), bez ohledu na filtry. Odškrtnuté úkoly se ukládají v tomto zařízení.","ukr":"Завдання складено з усіх проблем, знайдених у відгуках цього житла (кві–гру 2026), незалежно від фільтрів. Позначені завдання зберігаються на цьому пристрої.","gb":"Tasks come from all issues found in this listing's reviews (Apr–Dec 2026), regardless of the filters. Ticked tasks are saved on this device."},
+    "tk_src":{"cz":"Úkoly vycházejí z problémů nalezených v recenzích tohoto ubytování ve zvoleném období. Odškrtnuté úkoly se ukládají v tomto zařízení.","ukr":"Завдання складено з проблем, знайдених у відгуках цього житла за вибраний період. Позначені завдання зберігаються на цьому пристрої.","gb":"Tasks come from the issues found in this listing's reviews in the selected period. Ticked tasks are saved on this device."},
     "tk_avg":{"cz":"Průměr","ukr":"Середня","gb":"Avg"},
     "tk_score_cap2":{"cz":" Klepnutím na název ubytování otevřete jeho úkoly.","ukr":" Торкніться назви житла, щоб відкрити його завдання.","gb":" Tap a listing name to open its tasks."}
   });
@@ -5752,10 +5759,12 @@ function todoBuild(issues) {
   function tkSaveDone(o) { try { localStorage.setItem(TK_DONE_KEY, JSON.stringify(o)); } catch (_) {} }
   const tkDoneId = (D, li, key) => ((D.L[li] || [])[0] || li) + "|" + key;
   function tkIssues(D, li) {
-    return D.I.filter(r => r[1] === li).map(r => ({ date: r[0], listing: r[1], star: r[2], cat: D.C[r[3]] || "", ci: r[3], summary: r[4] || "", excerpt: r[5] || "", id: r[6] || "" }));
+    const st = startOf(D); // t573u: tasks follow the selected period
+    return D.I.filter(r => r[1] === li && r[0] >= st).map(r => ({ date: r[0], listing: r[1], star: r[2], cat: D.C[r[3]] || "", ci: r[3], summary: r[4] || "", excerpt: r[5] || "", id: r[6] || "" }));
   }
   function tkListingStats(D, li) {
-    const R = D.R.filter(r => r[1] === li), n = R.length;
+    const st0 = startOf(D);
+    const R = D.R.filter(r => r[1] === li && r[0] >= st0), n = R.length;
     return { n, avg: n ? R.reduce((s, r) => s + r[2], 0) / n : null, five: n ? R.filter(r => r[2] === 5).length / n : null };
   }
   function tkTaskHtml(D, li, g, done, isSuper) {
@@ -5778,6 +5787,7 @@ function todoBuild(issues) {
     const total = tb.all.length, doneN = tb.all.filter(isDone).length, openN = total - doneN;
     const top = '<div class="rv-tk-head"><button type="button" class="rv-tk-back" data-tk-back>' + esc(T("tk_back")) + "</button><h2>" + esc(name) + " · " + esc(T("tk_tasks")) + "</h2>"
       + '<span class="rv-seg rv-tk-sw" role="group"><button type="button" data-tk-view="tasks" aria-pressed="' + (TASKVIEW === "tasks") + '">' + esc(T("tk_view_tasks")) + '</button><button type="button" data-tk-view="reviews" aria-pressed="' + (TASKVIEW === "reviews") + '">' + esc(T("tk_view_reviews")) + "</button></span></div>"
+      + '<div class="rv-filters rv-tk-period" style="margin:6px 0">' + periodSeg() + "</div>"
       + '<div class="rv-tk-meta"><span><i>' + esc(T("tk_avg")) + "</i> " + (st.n ? f2(st.avg) + "★" : "–") + "</span><span><i>5★</i> " + pc(st.five) + "</span><span>" + esc(T("tk_open_done", openN, doneN)) + "</span></div>";
     const vis = arr => SHOW_DONE ? arr : arr.filter(g => !isDone(g));
     const sup = vis(tb.super), single = vis(tb.single);
@@ -5801,6 +5811,7 @@ function todoBuild(issues) {
       if (!sup.length && !single.length) body += '<div class="rv-empty">' + esc(T("tk_all_done")) + "</div>";
       if (doneN && SHOW_DONE) body += "";
     }
+    { const pr = periodRange(D); body = '<p class="rv-cap rv-period-line"><b>' + esc(T("tk_period", periodLabel(), dLab(pr[0]), dLab(pr[1]))) + "</b></p>" + body; }
     body += '<p class="rv-note">' + esc(T("tk_src")) + "</p>";
     panel.innerHTML = '<div class="rv-wrap">' + head + top + body + "</div>";
   }
@@ -5823,7 +5834,8 @@ function todoBuild(issues) {
     const ftDates=D.I.map(r=>r[0]).sort();
     const allRD=(()=>{const save=UNIT;UNIT="all";const x=rateData(D);UNIT=save;return x})();
     const allRate=allRD.has?rateOf(allRD.revs.length,allRD.stays.reduce((s,x)=>s+x[2],0)):null;
-    const summary=T("rv_sum",nf(an),dLab(cov.first_date||""),dLab(cov.last_date||""),f2(aavg),pc(afive),nf(D.I.length),nf(cov.full_text_reviews||new Set(D.I.map(r=>r[6])).size),dLab(ftDates[0]||""),dLab(ftDates[ftDates.length-1]||""),pc(allRate));
+    const prR=periodRange(D);
+    const summary=T("rv_sum",periodLabel()+(UNIT!=="all"?" · "+(UNIT==="boats"?T("rv_boats"):UNIT==="houses"?T("rv_houses"):lname(D,+UNIT)):"")+(STAR!=="all"?" · "+(STAR==="le4"?T("rv_s_le4"):STAR+"★"):""),G.n?f2(G.avg):"–",dLab(prR[0]),dLab(prR[1]),pc(G.n?G.shares[0]:null),pc(G.rate),nf(G.IB.length),nf(G.n)); // t573u
     const topI=G.IB.length?G.cc.indexOf(Math.max(...G.cc)):-1;
     const kpis='<div class="rv-cards">'
       +'<div class="rv-card"><div class="rv-k">'+esc(T("rv_avg"))+'</div><div class="rv-v">'+(G.n?f2(G.avg)+"★":"–")+'</div><div class="rv-s">'+esc(T("rv_insel"))+"</div></div>"
@@ -5846,7 +5858,7 @@ function todoBuild(issues) {
     const ch='<div class="rv-sec"><h3>'+esc(T("rv_chart"))+'</h3><p class="rv-cap">'+esc(T("rv_chart_cap"))+"</p>"+chart(G)+"</div>";
     const order=D.C.map((c,i)=>({i,n:G.cc[i]})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
     const mxC=Math.max(1,...order.map(x=>x.n));
-    const cats='<div class="rv-sec"><h3>'+esc(T("rv_cats"))+'</h3><p class="rv-cap">'+esc(T("rv_cats_cap"))+'</p>'+(order.length?'<div class="rv-cats">'+order.map(x=>{const on=CAT===x.i;return '<button type="button" class="rv-cat'+(CAT!==null&&!on?" rv-dim":"")+'" data-rv-cat="'+x.i+'" aria-pressed="'+on+'"><span class="rv-cn">'+esc(cname(D,x.i))+'</span><span class="rv-cb"><i style="width:'+(x.n/mxC*100).toFixed(1)+'%"></i></span><span class="rv-cc">'+x.n+"</span></button>"}).join("")+"</div>":'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
+    const cats='<div class="rv-sec"><h3>'+esc(T("rv_cats"))+'</h3><p class="rv-cap rv-period-line"><b>'+esc(T("rv_period_line",periodLabel(),dLab(prR[0]),dLab(prR[1]),nf(G.IB.length)))+'</b> · '+esc(T("rv_cats_cap"))+'</p>'+(order.length?'<div class="rv-cats">'+order.map(x=>{const on=CAT===x.i;return '<button type="button" class="rv-cat'+(CAT!==null&&!on?" rv-dim":"")+'" data-rv-cat="'+x.i+'" aria-pressed="'+on+'"><span class="rv-cn">'+esc(cname(D,x.i))+'</span><span class="rv-cb"><i style="width:'+(x.n/mxC*100).toFixed(1)+'%"></i></span><span class="rv-cc">'+x.n+"</span></button>"}).join("")+"</div>":'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
     const th=(k,l)=>'<th data-rv-sort="'+k+'"'+(SORT===k?' aria-sort="descending"':"")+">"+esc(l)+(SORT===k?" ▾":"")+"</th>";
     const score='<div class="rv-sec"><h3>'+esc(T("rv_score"))+'</h3><p class="rv-cap">'+esc(T("rv_score_cap"))+esc(T("tk_score_cap2"))+'</p>'+(G.score.length?'<div class="rv-tw"><table class="rv-t"><thead><tr>'+th("name",T("rv_c_listing"))+th("avg",T("rv_c_avg"))+'<th class="rv-mix">'+esc(T("rv_c_mix"))+"</th>"+[5,4,3,2,1].map(k=>th(k===5?"five":"s"+k,k+"★")).join("")+th("rate",T("rv_c_rate"))+th("issues",T("rv_c_isspct"))+'<th>'+esc(T("rv_c_top"))+"</th></tr></thead><tbody>"
       +G.score.map(x=>'<tr class="rv-lr'+(String(x.li)===UNIT?" rv-on":"")+'" data-rv-lrow="'+x.li+'"><td><button type="button" class="rv-name" data-tk-open="'+x.li+'" aria-label="'+esc(T("tk_open_aria",lname(D,x.li)))+'"><b>'+esc(lname(D,x.li))+'</b><span class="rv-go">'+esc(T("tk_go"))+"</span></button></td><td>"+(x.n?f2(x.avg):"–")+'</td><td class="rv-mix">'+shareBar(x.n?x.shares:[0,0,0,0,0],"rv-sb-sm")+"</td>"+x.shares.map(v=>"<td>"+(x.n?pc(v):"–")+"</td>").join("")+"<td>"+pc(x.rate)+"</td><td>"+pc(x.isspct)+'</td><td class="rv-top">'+esc(x.top.map(c=>cname(D,c)).join(", "))+"</td></tr>").join("")+"</tbody></table></div>"+'<div class="rv-msort"><label>'+esc(T("rv_sort"))+' <select data-rv-sortsel>'+[["avg",T("rv_c_avg")],["five","5★ %"],["rate",T("rv_c_rate")],["low","≤4★ %"],["issues",T("rv_c_issues")],["name",T("rv_c_listing")]].map(function(o){return opt(o[0],o[1],SORT)}).join("")+"</select></label></div>"
@@ -5860,7 +5872,7 @@ function todoBuild(issues) {
       +(shown.length?'<div class="rv-list">'+shown.map((r,k)=>{const key=r[6]+"|"+r[3]+"|"+k,open=OPENQ.has(key);return '<div class="rv-it"><div class="rv-ih"><span>'+esc(dLab(r[0]))+'</span><b>'+esc(lname(D,r[1]))+'</b><span class="rv-star">'+esc(r[2]==null?"–":r[2]+"★")+'</span><span class="rv-tag">'+esc(cname(D,r[3]))+"</span></div>"
         +'<div class="rv-is">'+esc(r[4])+"</div>"+(r[5]?'<button type="button" class="rv-q'+(open?"":" rv-clamp")+'" data-rv-quote="'+esc(key)+'" aria-expanded="'+open+'" title="'+esc(T("rv_quote_more"))+'">“'+esc(r[5])+"”</button>":"")+"</div>"}).join("")+"</div>"
         +(G.IL.length>LIMIT?'<button type="button" class="rv-more" data-rv-more>'+esc(T("rv_more",nf(G.IL.length-LIMIT)))+"</button>":""):'<div class="rv-empty">'+esc(T("rv_none"))+"</div>")+"</div>";
-    const covH='<div class="rv-cov"><b>'+esc(T("rv_cov"))+"</b><span>"+esc(T("rv_cov1",dLab(cov.first_date||""),dLab(cov.last_date||""),nf(cov.total_reviews||an),nf(cov.full_text_reviews||0),nf(cov.rating_only_reviews||0)))+"</span><span>"+esc(T("rv_cov2",dLab(ftDates[0]||""),dLab(ftDates[ftDates.length-1]||""),nf(D.I.length),nf(new Set(D.I.map(r=>r[6])).size)))+"</span>"
+    const covH='<div class="rv-cov"><b>'+esc(T("rv_cov"))+"</b><span>"+esc(T("rv_cov1",dLab(cov.first_date||""),dLab(cov.last_date||""),nf(cov.total_reviews||an),nf(cov.older_reviews_read||0),nf(cov.reviews_apr_dec||0),nf(cov.new_reviews_after_21_dec||0)))+"</span><span>"+esc(T("rv_cov2",dLab(cov.first_date||""),dLab(cov.last_date||""),nf(D.I.length),nf(cov.reviews_with_issues||new Set(D.I.map(r=>r[6])).size)))+"</span>"
       +(cov.truncated_public?'<span>'+esc(T("rv_cov3",nf(cov.truncated_public)))+"</span>":"")+'<span>'+esc(T("rv_cov4",nf(cov.unknown_listing||0)))+"</span>"+'<span>'+esc(T("rv_cov_rate"))+"</span>"+'<span>'+esc(T("rv_rate_house"))+"</span></div>";
     const tkTop=TASKS!==null?'<div class="rv-tk-head"><button type="button" class="rv-tk-back" data-tk-back>'+esc(T("tk_back"))+"</button><h2>"+esc(lname(D,TASKS))+" · "+esc(T("tk_view_reviews"))+"</h2>"
       +'<span class="rv-seg rv-tk-sw" role="group"><button type="button" data-tk-view="tasks" aria-pressed="false">'+esc(T("tk_view_tasks"))+'</button><button type="button" data-tk-view="reviews" aria-pressed="true">'+esc(T("tk_view_reviews"))+"</button></span></div>":"";
