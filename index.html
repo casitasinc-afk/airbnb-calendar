@@ -96,7 +96,7 @@ html,body{margin:0;height:100%;background:var(--bg);font-family:system-ui,-apple
 .stripes{position:absolute;inset:0;pointer-events:none;z-index:0}
 .stripe{position:absolute;left:0;height:var(--row-h);background:var(--row-even)}
 .stripe.odd{background:var(--row-odd)}
-.bar{position:absolute;top:calc((var(--row-h) - 32px)/2);height:32px;width:auto;display:flex;align-items:center;padding:0;overflow:visible;background:rgba(0,0,0,0.001);border-radius:0;box-shadow:none;z-index:3;cursor:pointer;pointer-events:auto}
+.bar{position:absolute;top:calc((var(--row-h) - 32px)/2);height:32px;width:auto;display:flex;align-items:center;padding:0;overflow:visible;background:rgba(0,0,0,0.001);border-radius:0;box-shadow:none;z-index:3;cursor:pointer;pointer-events:auto;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .bar::after{content:"";position:absolute;inset:0;z-index:0;background:rgba(0,0,0,0.001);pointer-events:auto;border-radius:999px}
 .bar-inner{width:100%;height:calc(var(--row-h) - 4px);border-radius:999px;color:#1E3A4C;display:flex;align-items:center;flex-wrap:nowrap;gap:2px;padding:0 4px;overflow:hidden;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);pointer-events:none}
 .bar .n,.bar .heads,.bar .g,.bar .car,.bar svg,.bar-inner,.bar-inner *{pointer-events:none}
@@ -2023,7 +2023,7 @@ hookTip(grid, ".bar", b=>b.dataset.code?stayCard(b.dataset.code):(b.dataset.t||"
 (function(){
   const TAP=12; let ptr=null;
   const openAt=(x,y)=>{
-    if(sc.dataset.justDragged) return false;
+    if(sc.dataset.justDragged||sc.dataset.stayLong) return false;
     const b=barAt(x,y); if(!b) return false;
     tipTapAt=Date.now(); showTip(b, b.dataset.code?stayCard(b.dataset.code):(b.dataset.t||""), true);
     sc.dataset.stayTapped="1"; setTimeout(()=>delete sc.dataset.stayTapped,400);
@@ -2042,6 +2042,50 @@ hookTip(grid, ".bar", b=>b.dataset.code?stayCard(b.dataset.code):(b.dataset.t||"
     openAt(e.clientX,e.clientY);
   },{passive:true});
   grid.addEventListener("pointercancel",e=>{if(ptr&&e.pointerId===ptr.id)ptr=null},{passive:true});
+})();
+// AAC-83: long press (~550 ms, finger still within ~10 px) on a calendar stay bar opens that guest's Airbnb chat
+// in a new tab / the Airbnb app. Uses the same link as option A (stayAbHref -> abHrefForCode): the thread
+// (https://www.airbnb.com/hosting/thread/<id>) when the PIN-unlocked inbox knows the thread id, otherwise the
+// reservation page https://www.airbnb.com/hosting/reservations/details/<code>. Thread ids are never invented or stored.
+// The chat opens on release (pointerup is a user gesture, so the pop-up is not blocked); a light haptic marks 550 ms.
+// The release and the click that follow a long press do not open the stay card. A short tap is unchanged.
+// Movement > 10 px (scroll), a second finger (pinch), pointercancel, or starting on an alert badge / P cell cancels it.
+// Right-click (mouse button 2) is left alone; the touch context menu / callout on a bar is suppressed.
+(function(){
+  const HOLD=550, MOVE=10; let lp=null;
+  const clearLP=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+  const suppress=()=>{sc.dataset.stayLong="1";sc.dataset.stayTapped="1";setTimeout(()=>{delete sc.dataset.stayLong;delete sc.dataset.stayTapped},700)};
+  grid.addEventListener("pointerdown",e=>{
+    if(e.isPrimary===false){clearLP();return}
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    if(e.target.closest&&e.target.closest(".alert-badge,.pday,.months,#tip")){clearLP();return}
+    const b=barAt(e.clientX,e.clientY);
+    clearLP();
+    if(!b||!b.dataset.code)return;
+    const p={id:e.pointerId,x:e.clientX,y:e.clientY,code:b.dataset.code,held:false,t:0};
+    p.t=setTimeout(()=>{if(lp!==p)return;p.held=true;try{if(navigator.vibrate)navigator.vibrate(15)}catch(_){}},HOLD);
+    lp=p;
+  },true);
+  grid.addEventListener("pointermove",e=>{if(lp&&e.pointerId===lp.id&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>MOVE)clearLP()},{passive:true,capture:true});
+  grid.addEventListener("pointercancel",e=>{if(lp&&e.pointerId===lp.id)clearLP()},true);
+  window.addEventListener("pointerup",e=>{
+    if(!lp||e.pointerId!==lp.id)return;
+    const p=lp;clearLP();
+    if(!p.held)return;
+    suppress();
+    try{hideTip()}catch(_){}
+    const a=stayAbHref(p.code);
+    if(a&&a.href)window.open(a.href,"_blank","noopener");
+  },true);
+  sc.addEventListener("scroll",()=>{if(lp&&!lp.held)clearLP()},{passive:true});
+  document.addEventListener("click",e=>{if(sc.dataset.stayLong&&grid.contains(e.target)){e.stopPropagation();e.preventDefault()}},true);
+  let lastType="",lastBtn=0;
+  grid.addEventListener("pointerdown",e=>{lastType=e.pointerType;lastBtn=e.button},true);
+  grid.addEventListener("contextmenu",e=>{
+    if(lastType==="mouse"&&lastBtn===2)return; // right-click stays as it was
+    if(e.target.closest&&e.target.closest(".alert-badge"))return;
+    if(barAt(e.clientX,e.clientY)||(e.target.closest&&e.target.closest(".bar")))e.preventDefault();
+  });
 })();
 function pdayCard(el){
   const i=+el.dataset.pday, pk=PARK_DAY[i]; if(!pk) return "";
