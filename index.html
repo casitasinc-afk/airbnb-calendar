@@ -2055,6 +2055,12 @@ function hookTip(root, selector, htmlOf){
       if(!e.target.closest("#tip")) hideTip();
       return;
     }
+    if(root===grid&&b.dataset.code){ // AAC-86: click on a stay bar opens Airbnb, not the stay card
+      if(e.target.closest&&e.target.closest(".alert-badge"))return;
+      const a=stayAbHref(b.dataset.code);if(a&&a.href)window.open(a.href,"_blank","noopener");
+      sc.dataset.stayTapped="1"; setTimeout(()=>delete sc.dataset.stayTapped,400);
+      return;
+    }
     tipTapAt=Date.now();
     showTip(b, htmlOf(b), true);
   });
@@ -2065,17 +2071,20 @@ hookTip(grid, ".bar", b=>b.dataset.code?stayCard(b.dataset.code):(b.dataset.t||"
 // t243 today-snap or a slight finger move, so a short pointerup is the source of truth.
 (function(){
   const TAP=12; let ptr=null;
+  // AAC-86: a tap on a stay bar opens that guest's Airbnb chat (same link as option A / the old long press);
+  // the stay card moved to the long press (see AAC-86 block below).
   const openAt=(x,y)=>{
     if(sc.dataset.justDragged||sc.dataset.stayLong) return false;
     const b=barAt(x,y); if(!b) return false;
-    tipTapAt=Date.now(); showTip(b, b.dataset.code?stayCard(b.dataset.code):(b.dataset.t||""), true);
+    if(b.dataset.code){const a=stayAbHref(b.dataset.code);if(a&&a.href)window.open(a.href,"_blank","noopener")}
+    else{tipTapAt=Date.now(); showTip(b, b.dataset.t||"", true);}
     sc.dataset.stayTapped="1"; setTimeout(()=>delete sc.dataset.stayTapped,400);
     return true;
   };
   grid.addEventListener("pointerdown",e=>{
     if(e.isPrimary===false) return;
     if(e.pointerType==="mouse"&&e.button!==0) return;
-    if(e.target.closest&&e.target.closest(".pday,.months,#tip")) {ptr=null;return;}
+    if(e.target.closest&&e.target.closest(".pday,.months,#tip,.alert-badge")) {ptr=null;return;} // AAC-86: alert badge keeps its own tap
     ptr={id:e.pointerId,x:e.clientX,y:e.clientY};
   },{passive:true});
   grid.addEventListener("pointerup",e=>{
@@ -2086,18 +2095,19 @@ hookTip(grid, ".bar", b=>b.dataset.code?stayCard(b.dataset.code):(b.dataset.t||"
   },{passive:true});
   grid.addEventListener("pointercancel",e=>{if(ptr&&e.pointerId===ptr.id)ptr=null},{passive:true});
 })();
-// AAC-83: long press (~550 ms, finger still within ~10 px) on a calendar stay bar opens that guest's Airbnb chat
-// in a new tab / the Airbnb app. Uses the same link as option A (stayAbHref -> abHrefForCode): the thread
-// (https://www.airbnb.com/hosting/thread/<id>) when the PIN-unlocked inbox knows the thread id, otherwise the
-// reservation page https://www.airbnb.com/hosting/reservations/details/<code>. Thread ids are never invented or stored.
-// The chat opens on release (pointerup is a user gesture, so the pop-up is not blocked); a light haptic marks 550 ms.
-// The release and the click that follow a long press do not open the stay card. A short tap is unchanged.
+// AAC-86 (t587u): tap and long press on a calendar stay bar are swapped (was AAC-83).
+// Tap / click on a stay bar -> that guest's Airbnb chat in a new tab (see openAt above and hookTip).
+// Long press (~550 ms, finger still within ~10 px) -> the stay card (the info a tap used to show), opened on release,
+// with a light haptic at 550 ms. The release and the click that follow a long press do not open Airbnb.
 // Movement > 10 px (scroll), a second finger (pinch), pointercancel, or starting on an alert badge / P cell cancels it.
-// Right-click (mouse button 2) is left alone; the touch context menu / callout on a bar is suppressed.
+// Mouse: click opens Airbnb; a long left press or a right click (contextmenu) opens the stay card.
+// The touch context menu / callout on a bar stays suppressed.
 (function(){
   const HOLD=550, MOVE=10; let lp=null;
   const clearLP=()=>{if(lp){clearTimeout(lp.t);lp=null}};
   const suppress=()=>{sc.dataset.stayLong="1";sc.dataset.stayTapped="1";setTimeout(()=>{delete sc.dataset.stayLong;delete sc.dataset.stayTapped},700)};
+  const showCard=code=>{const b=document.getElementById("bar-"+code);if(!b)return;try{hideTip()}catch(_){}
+    tipTapAt=Date.now();showTip(b,stayCard(code)||b.dataset.t||"",true)};
   grid.addEventListener("pointerdown",e=>{
     if(e.isPrimary===false){clearLP();return}
     if(e.pointerType==="mouse"&&e.button!==0)return;
@@ -2116,18 +2126,21 @@ hookTip(grid, ".bar", b=>b.dataset.code?stayCard(b.dataset.code):(b.dataset.t||"
     const p=lp;clearLP();
     if(!p.held)return;
     suppress();
-    try{hideTip()}catch(_){}
-    const a=stayAbHref(p.code);
-    if(a&&a.href)window.open(a.href,"_blank","noopener");
+    showCard(p.code);
   },true);
   sc.addEventListener("scroll",()=>{if(lp&&!lp.held)clearLP()},{passive:true});
   document.addEventListener("click",e=>{if(sc.dataset.stayLong&&grid.contains(e.target)){e.stopPropagation();e.preventDefault()}},true);
   let lastType="",lastBtn=0;
   grid.addEventListener("pointerdown",e=>{lastType=e.pointerType;lastBtn=e.button},true);
+  grid.addEventListener("mousedown",e=>{if(e.button===2){lastType="mouse";lastBtn=2}},true);
   grid.addEventListener("contextmenu",e=>{
-    if(lastType==="mouse"&&lastBtn===2)return; // right-click stays as it was
     if(e.target.closest&&e.target.closest(".alert-badge"))return;
-    if(barAt(e.clientX,e.clientY)||(e.target.closest&&e.target.closest(".bar")))e.preventDefault();
+    const b=barAt(e.clientX,e.clientY)||(e.target.closest&&e.target.closest(".bar"));
+    if(!b)return;
+    e.preventDefault();
+    if(lastType==="mouse"&&lastBtn===2&&b.dataset&&b.dataset.code){ // AAC-86: right click opens the stay card
+      clearLP();suppress();showCard(b.dataset.code);
+    }
   });
 })();
 function pdayCard(el){
@@ -6147,13 +6160,13 @@ function todoBuild(issues) {
 })();
 
 
-<!-- AAC-85 stays list: begin -->
+<!-- AAC-85 stays list: begin --><!-- AAC-86 -->
 // AAC-85: "Stays" list panel. Button in the top bar (#meta) opens a full-screen list of stays.
 // Default: current + upcoming stays (checkout >= Prague today); "Include past stays" adds earlier ones.
 // Sort: by check-in date (ascending) or by number of guests (descending, ties by date).
 // Rules filter: DATA.RL (rules_dot.py) – 1 = rules read & accepted; 0 or missing = not accepted (same as sdRulesOk()).
 // Transport: DATA.T[code][0] (transport.json mode); a known plate (DATA.P) counts as car, like transportOf(). The plate is never shown.
-// Tap a row = the stay card (stayCard + showTip, same as tapping a bar). Long press (~550 ms) = Airbnb (stayAbHref, same as bar long press).
+// AAC-86 (t587u): tap a row = Airbnb (stayAbHref, same as a bar tap). Long press (~550 ms) or right click = the stay card (stayCard + showTip).
 (function(){
   Object.assign(I18N,{
     sl_btn:{cz:"Pobyty – seznam",ukr:"Проживання – список",gb:"Stays – list"},
@@ -6169,7 +6182,7 @@ function todoBuild(issues) {
     sl_empty:{cz:"Žádné pobyty",ukr:"Немає проживань",gb:"No stays"},
     sl_walk:{cz:"Pěšky",ukr:"Пішки",gb:"On foot"},
     sl_unknown:{cz:"Doprava neznámá",ukr:"Транспорт невідомий",gb:"Transport unknown"},
-    sl_hint:{cz:"Klepnutím otevřete kartu pobytu, podržením Airbnb.",ukr:"Торкніться, щоб відкрити картку проживання, утримуйте для Airbnb.",gb:"Tap a stay for its card, hold to open Airbnb."}
+    sl_hint:{cz:"Klepnutím otevřete Airbnb, podržením kartu pobytu.",ukr:"Торкніться, щоб відкрити Airbnb, утримуйте для картки проживання.",gb:"Tap a stay to open Airbnb, hold for its card."}
   });
   const ICON=`<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.4" cy="5" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.4" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.4" cy="15" r="1.1" fill="currentColor" stroke="none"/></svg>`;
   const meta=document.getElementById("meta");
@@ -6233,16 +6246,19 @@ function todoBuild(issues) {
     const so=t.closest("[data-sl-sort]");if(so){SORT=so.dataset.slSort;render();return}
     const f=t.closest("[data-sl-filter]");if(f){FILTER=f.dataset.slFilter;render();return}
     if(lpFired){lpFired=false;e.stopPropagation();return}
+    if(slMoved){slMoved=false;e.stopPropagation();return} // AAC-86: a scroll/drag is not a tap
     const it=t.closest(".sl-it");
-    if(it){e.stopPropagation();const c=it.dataset.slCode;try{showTip(it,stayCard(c),true)}catch(_){}}
+    if(it){e.stopPropagation();const c=it.dataset.slCode;try{const a=stayAbHref(c);if(a&&a.href)window.open(a.href,"_blank","noopener")}catch(_){}}
   });
   panel.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("[data-sl-past]")){PAST=e.target.checked;render();const l=panel.querySelector(".sl-list");if(l)l.scrollTop=0}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden){const tip=document.getElementById("tip");if(tip&&tip.style.display==="block"){return}e.stopPropagation();close_()}});
   // long press on a row → Airbnb (same link as the bar long press)
-  const HOLD=550,MOVE=10;let lp=null,lpFired=false;
+  // AAC-86: long press on a row → stay card
+  const HOLD=550,MOVE=10;let lp=null,lpFired=false,slMoved=false,slDown=null;
   const clearLP=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+  const showRowCard=code=>{const it=[...panel.querySelectorAll(".sl-it")].find(x=>x.dataset.slCode===code);if(!it)return;try{showTip(it,stayCard(code),true)}catch(_){}};
   panel.addEventListener("pointerdown",e=>{
-    clearLP();lpFired=false;
+    clearLP();lpFired=false;slMoved=false;slDown={id:e.pointerId,x:e.clientX,y:e.clientY};
     if(e.isPrimary===false)return;
     if(e.pointerType==="mouse"&&e.button!==0)return;
     const it=e.target.closest&&e.target.closest(".sl-it");if(!it)return;
@@ -6250,7 +6266,7 @@ function todoBuild(issues) {
     p.t=setTimeout(()=>{if(lp!==p)return;p.held=true;try{if(navigator.vibrate)navigator.vibrate(15)}catch(_){}},HOLD);
     lp=p;
   });
-  panel.addEventListener("pointermove",e=>{if(lp&&e.pointerId===lp.id&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>MOVE)clearLP()},{passive:true});
+  panel.addEventListener("pointermove",e=>{if(slDown&&e.pointerId===slDown.id&&Math.hypot(e.clientX-slDown.x,e.clientY-slDown.y)>MOVE)slMoved=true;if(lp&&e.pointerId===lp.id&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>MOVE)clearLP()},{passive:true});
   panel.addEventListener("pointercancel",e=>{if(lp&&e.pointerId===lp.id)clearLP()});
   panel.addEventListener("scroll",()=>{if(lp&&!lp.held)clearLP()},{passive:true,capture:true});
   panel.addEventListener("pointerup",e=>{
@@ -6258,11 +6274,13 @@ function todoBuild(issues) {
     const p=lp;clearLP();
     if(!p.held)return;
     lpFired=true;setTimeout(()=>{lpFired=false},700);
-    try{hideTip()}catch(_){}
-    const a=stayAbHref(p.code);
-    if(a&&a.href)window.open(a.href,"_blank","noopener");
+    showRowCard(p.code);
   });
-  panel.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".sl-it"))e.preventDefault()});
+  let slLastType="",slLastBtn=0;
+  panel.addEventListener("pointerdown",e=>{slLastType=e.pointerType;slLastBtn=e.button},true);
+  panel.addEventListener("mousedown",e=>{if(e.button===2){slLastType="mouse";slLastBtn=2}},true);
+  panel.addEventListener("contextmenu",e=>{const it=e.target.closest&&e.target.closest(".sl-it");if(!it)return;e.preventDefault();
+    if(slLastType==="mouse"&&slLastBtn===2){clearLP();lpFired=true;setTimeout(()=>{lpFired=false},700);showRowCard(it.dataset.slCode)}});
 })();
 <!-- AAC-85 stays list: end -->
 
